@@ -1,0 +1,36 @@
+# Auto detect text files and perform LF normalization
+* text=auto
+
+# Standard Flutter/Dart files
+*.dart text
+*.yaml text
+*.yml text
+*.md text
+*.json text
+*.gradle text
+*.properties text
+*.xml text
+*.plist text
+*.xcconfig text
+*.html text
+*.css text
+*.js text
+*.ts text
+
+# Binary files
+*.png binary
+*.jpg binary
+*.jpeg binary
+*.gif binary
+*.ico binary
+*.mov binary
+*.mp4 binary
+*.mp3 binary
+*.wav binary
+*.pdf binary
+*.jar binary
+*.keystore binary
+*.jks binary
+*.ttc binary
+*.ttf binary
+*.otf binary
