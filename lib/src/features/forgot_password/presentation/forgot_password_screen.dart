@@ -2,6 +2,7 @@ import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
 import 'package:google_fonts/google_fonts.dart';
+import 'forgot_password_controller.dart';
 
 class ForgotPasswordScreen extends ConsumerStatefulWidget {
   const ForgotPasswordScreen({super.key});
@@ -14,7 +15,6 @@ class ForgotPasswordScreen extends ConsumerStatefulWidget {
 class _ForgotPasswordScreenState extends ConsumerState<ForgotPasswordScreen> {
   final _formKey = GlobalKey<FormState>();
   final _emailController = TextEditingController();
-  bool _isLoading = false;
 
   // Design Colors
   static const _backgroundColor = Color(0xFFF6F5F1);
@@ -32,28 +32,32 @@ class _ForgotPasswordScreenState extends ConsumerState<ForgotPasswordScreen> {
   void _handleForgotPassword() async {
     if (!_formKey.currentState!.validate()) return;
 
-    setState(() => _isLoading = true);
+    // Dismiss keyboard
+    FocusScope.of(context).unfocus();
 
-    // Simulate API call
-    await Future.delayed(const Duration(seconds: 2));
+    final success = await ref
+        .read(forgotPasswordControllerProvider.notifier)
+        .requestPasswordReset(_emailController.text.trim());
 
-    if (mounted) {
-      setState(() => _isLoading = false);
-      // Navigate to confirmation or show success dialog
-      // For now, simpler to just show a snackbar or navigate to a dummy confirmation page
-      // Web redirects to /confirmation, but for mobile, maybe just a success message or back to login?
-      // "router.push(`${routes.forgotPassword}/confirmation`);"
-      // I'll show a snackbar and pop for now, or create a simple confirmation view.
-      // Let's stick to simple feedback.
-      ScaffoldMessenger.of(context).showSnackBar(
-        const SnackBar(content: Text('Reset link sent to your email')),
-      );
-      context.go('/login');
+    if (success && mounted) {
+      context.go('/forgot-password/sent');
+    } else if (mounted) {
+      final error = ref.read(forgotPasswordControllerProvider).error;
+      if (error != null) {
+        ScaffoldMessenger.of(context).showSnackBar(
+          SnackBar(
+            content: Text(error.toString().replaceAll('Exception: ', '')),
+            backgroundColor: Colors.red,
+          ),
+        );
+      }
     }
   }
 
   @override
   Widget build(BuildContext context) {
+    final isLoading = ref.watch(forgotPasswordControllerProvider).isLoading;
+
     return Scaffold(
       backgroundColor: _backgroundColor,
       body: SafeArea(
@@ -135,7 +139,7 @@ class _ForgotPasswordScreenState extends ConsumerState<ForgotPasswordScreen> {
                   SizedBox(
                     height: 48,
                     child: ElevatedButton(
-                      onPressed: _isLoading ? null : _handleForgotPassword,
+                      onPressed: isLoading ? null : _handleForgotPassword,
                       style: ElevatedButton.styleFrom(
                         backgroundColor: _foregroundColor,
                         foregroundColor: _backgroundColor,
@@ -148,7 +152,7 @@ class _ForgotPasswordScreenState extends ConsumerState<ForgotPasswordScreen> {
                         ),
                         padding: EdgeInsets.zero,
                       ),
-                      child: _isLoading
+                      child: isLoading
                           ? SizedBox(
                               height: 20,
                               width: 20,

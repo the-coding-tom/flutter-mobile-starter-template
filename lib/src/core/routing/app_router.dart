@@ -5,6 +5,7 @@ import '../../features/login/presentation/login_screen.dart';
 import '../../features/register/presentation/register_screen.dart';
 import '../../features/register/presentation/register_success_screen.dart';
 import '../../features/forgot_password/presentation/forgot_password_screen.dart';
+import '../../features/forgot_password/presentation/forgot_password_sent_screen.dart';
 import '../../features/reset_password/presentation/reset_password_screen.dart';
 import '../../features/home/presentation/home_screen.dart';
 
@@ -17,6 +18,7 @@ const publicRoutes = {
   '/forgot-password',
   '/reset-password',
   '/register/success',
+  '/forgot-password/sent',
 };
 
 @riverpod
@@ -65,6 +67,13 @@ GoRouter goRouter(Ref ref) {
         path: '/forgot-password',
         name: 'forgot-password',
         builder: (context, state) => const ForgotPasswordScreen(),
+        routes: [
+          GoRoute(
+            path: 'sent',
+            name: 'forgot-password-sent',
+            builder: (context, state) => const ForgotPasswordSentScreen(),
+          ),
+        ],
       ),
       GoRoute(
         path: '/reset-password',
