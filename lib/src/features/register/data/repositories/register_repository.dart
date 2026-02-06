@@ -6,7 +6,6 @@ import '../../../../core/types/result.dart';
 import '../dto/register_request.dart';
 import '../dto/register_response.dart';
 import '../services/register_service.dart';
-import '../../domain/exceptions/register_exceptions.dart';
 
 part 'register_repository.g.dart';
 
@@ -34,9 +33,6 @@ class RegisterRepository {
       final response = await _registerService.register(request);
       return Result.ok(response);
     } on DioException catch (e) {
-      if (e.response?.statusCode == 409) {
-        return const Result.error(EmailAlreadyInUseException());
-      }
       return Result.error(_mapDioException(e));
     } catch (e) {
       return Result.error(UnknownException(e.toString()));

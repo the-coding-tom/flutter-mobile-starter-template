@@ -3,9 +3,7 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
 import 'package:google_fonts/google_fonts.dart';
 import 'package:font_awesome_flutter/font_awesome_flutter.dart';
-import '../../../core/error/app_exceptions.dart';
 import '../../../core/validators/login_validators.dart';
-import '../domain/exceptions/login_exceptions.dart';
 import 'login_controller.dart';
 
 class LoginScreen extends ConsumerStatefulWidget {
@@ -59,13 +57,7 @@ class _LoginScreenState extends ConsumerState<LoginScreen> {
 
     ref.listen(loginControllerProvider, (previous, next) {
       if (next.hasError) {
-        final message = switch (next.error) {
-          InvalidCredentialsException() => 'Wrong email or password',
-          NetworkException() => 'No internet connection',
-          TimeoutException() => 'Request timed out. Please try again',
-          ServerException() => 'Server error. Please try again later',
-          _ => 'Something went wrong',
-        };
+        final message = next.error.toString();
         ScaffoldMessenger.of(context).showSnackBar(
           SnackBar(content: Text(message), backgroundColor: Colors.red),
         );

@@ -7,7 +7,6 @@ import '../../../core/auth/data/repositories/auth_repository.dart';
 import '../../../core/network/health/health_check_provider.dart';
 import 'mfa_setup_dialog.dart';
 import 'mfa_disable_dialog.dart';
-import 'change_password_dialog.dart';
 
 class HomeScreen extends ConsumerStatefulWidget {
   const HomeScreen({super.key});
@@ -293,13 +292,7 @@ class _HomeScreenState extends ConsumerState<HomeScreen> {
                       ),
                     ),
                     OutlinedButton(
-                      onPressed: () {
-                        showDialog(
-                          barrierDismissible: false,
-                          context: context,
-                          builder: (context) => const ChangePasswordDialog(),
-                        );
-                      },
+                      onPressed: () => context.go('/change-password'),
                       style: OutlinedButton.styleFrom(
                         side: const BorderSide(color: _borderColor),
                         shape: RoundedRectangleBorder(

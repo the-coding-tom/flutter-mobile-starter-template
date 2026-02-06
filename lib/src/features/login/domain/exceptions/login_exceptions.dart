@@ -20,5 +20,6 @@ class InvalidPasswordException extends LoginException {
 
 /// Thrown when login credentials are incorrect.
 class InvalidCredentialsException extends LoginException {
-  const InvalidCredentialsException() : super('Invalid email or password');
+  const InvalidCredentialsException([String? message])
+    : super(message ?? 'Invalid email or password');
 }

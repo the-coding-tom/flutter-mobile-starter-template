@@ -5,7 +5,7 @@ import '../../../../core/auth/domain/models/user.dart';
 import '../../../../core/error/app_exceptions.dart';
 import '../../../../core/error/error_response.dart';
 import '../../../../core/types/result.dart';
-import '../../domain/exceptions/login_exceptions.dart';
+
 import '../dto/login_request.dart';
 import '../services/login_service.dart';
 
@@ -41,10 +41,6 @@ class LoginRepository {
 
       return Result.ok(response.data.user);
     } on DioException catch (e) {
-      // 401 during login specifically means invalid credentials
-      if (e.response?.statusCode == 401) {
-        return const Result.error(InvalidCredentialsException());
-      }
       return Result.error(_mapDioException(e));
     } catch (e) {
       return Result.error(UnknownException(e.toString()));
@@ -55,8 +51,8 @@ class LoginRepository {
   Exception _mapDioException(DioException e) {
     switch (e.type) {
       case DioExceptionType.connectionTimeout ||
-           DioExceptionType.sendTimeout ||
-           DioExceptionType.receiveTimeout:
+          DioExceptionType.sendTimeout ||
+          DioExceptionType.receiveTimeout:
         return const TimeoutException();
       case DioExceptionType.connectionError:
         return const NetworkException();

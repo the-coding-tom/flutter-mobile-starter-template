@@ -118,10 +118,6 @@ class AuthRepository {
 
       return const Result.ok(null);
     } on DioException catch (e) {
-      // 401 during refresh means session expired / token revoked
-      if (e.response?.statusCode == 401) {
-        return const Result.error(SessionExpiredException());
-      }
       return Result.error(_mapDioException(e));
     } on PlatformException catch (e) {
       return Result.error(StorageException(e.message ?? 'Storage error'));

@@ -3,7 +3,7 @@ import 'package:riverpod_annotation/riverpod_annotation.dart';
 import '../../../../core/error/app_exceptions.dart';
 import '../../../../core/error/error_response.dart';
 import '../../../../core/types/result.dart';
-import '../../domain/exceptions/forgot_password_exceptions.dart';
+
 import '../dto/forgot_password_request.dart';
 import '../services/forgot_password_service.dart';
 
@@ -25,12 +25,6 @@ class ForgotPasswordRepository {
       await _service.requestPasswordReset(request);
       return const Result.ok(null);
     } on DioException catch (e) {
-      if (e.response?.statusCode == 404) {
-        return const Result.error(UserNotFoundException());
-      }
-      if (e.response?.statusCode == 429) {
-        return const Result.error(TooManyRequestsException());
-      }
       return Result.error(_mapDioException(e));
     } catch (e) {
       return Result.error(UnknownException(e.toString()));

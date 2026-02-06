@@ -9,7 +9,8 @@ sealed class RegisterException implements Exception {
 
 /// Thrown when the email is already registered.
 class EmailAlreadyInUseException extends RegisterException {
-  const EmailAlreadyInUseException() : super('Email is already in use');
+  const EmailAlreadyInUseException([String? message])
+    : super(message ?? 'Email is already in use');
 }
 
 /// Thrown when the password checks fail.

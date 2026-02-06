@@ -115,10 +115,7 @@ return $default(_that);case _:
 final _that = this;
 switch (_that) {
 case _ForgotPasswordRequest():
-return $default(_that);case _:
-  throw StateError('Unexpected subclass');
-
-}
+return $default(_that);}
 }
 /// A variant of `map` that fallback to returning `null`.
 ///
@@ -177,10 +174,7 @@ return $default(_that.email);case _:
 @optionalTypeArgs TResult when<TResult extends Object?>(TResult Function( String email)  $default,) {final _that = this;
 switch (_that) {
 case _ForgotPasswordRequest():
-return $default(_that.email);case _:
-  throw StateError('Unexpected subclass');
-
-}
+return $default(_that.email);}
 }
 /// A variant of `when` that fallback to returning `null`
 ///

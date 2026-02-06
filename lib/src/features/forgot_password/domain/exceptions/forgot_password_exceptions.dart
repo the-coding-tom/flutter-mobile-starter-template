@@ -7,10 +7,11 @@ sealed class ForgotPasswordException implements Exception {
 }
 
 class UserNotFoundException extends ForgotPasswordException {
-  const UserNotFoundException() : super('No user found with this email');
+  const UserNotFoundException([String? message])
+    : super(message ?? 'No user found with this email');
 }
 
 class TooManyRequestsException extends ForgotPasswordException {
-  const TooManyRequestsException()
-    : super('Too many requests. Please try again later.');
+  const TooManyRequestsException([String? message])
+    : super(message ?? 'Too many requests. Please try again later.');
 }

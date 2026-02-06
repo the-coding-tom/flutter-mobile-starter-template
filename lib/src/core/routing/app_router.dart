@@ -8,6 +8,7 @@ import '../../features/forgot_password/presentation/forgot_password_screen.dart'
 import '../../features/forgot_password/presentation/forgot_password_sent_screen.dart';
 import '../../features/reset_password/presentation/reset_password_screen.dart';
 import '../../features/home/presentation/home_screen.dart';
+import '../../features/change_password/presentation/change_password_screen.dart';
 
 part 'app_router.g.dart';
 
@@ -87,6 +88,13 @@ GoRouter goRouter(Ref ref) {
         path: '/',
         name: 'home',
         builder: (context, state) => const HomeScreen(),
+        routes: [
+          GoRoute(
+            path: 'change-password',
+            name: 'change-password',
+            builder: (context, state) => const ChangePasswordScreen(),
+          ),
+        ],
       ),
     ],
   );
