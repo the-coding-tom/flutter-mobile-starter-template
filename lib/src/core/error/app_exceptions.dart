@@ -21,7 +21,8 @@ class ServerException extends AppException {
 /// API returned an unexpected response.
 class ApiException extends AppException {
   final int? statusCode;
-  const ApiException(super.message, [this.statusCode]);
+  final String? errorCode;
+  const ApiException(super.message, [this.statusCode, this.errorCode]);
 }
 
 /// Request timeout.

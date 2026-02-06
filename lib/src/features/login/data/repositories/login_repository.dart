@@ -2,6 +2,7 @@ import 'package:dio/dio.dart';
 import 'package:flutter/services.dart';
 import 'package:riverpod_annotation/riverpod_annotation.dart';
 import '../../../../core/error/app_exceptions.dart';
+import '../../../../core/error/error_response.dart';
 import '../../../../core/types/result.dart';
 import '../../../../core/storage/secure_storage/secure_storage_service.dart';
 import '../../domain/exceptions/login_exceptions.dart';
@@ -36,8 +37,8 @@ class LoginRepository {
   User? get currentUser => _currentUser;
   bool get isLoggedIn => _currentUser != null;
   bool get isInitialized => _initialized;
-  String? get accessToken => _cachedLoginResponse?.accessToken;
-  String? get refreshToken => _cachedLoginResponse?.refreshToken;
+  String? get accessToken => _cachedLoginResponse?.data.accessToken;
+  String? get refreshToken => _cachedLoginResponse?.data.refreshToken;
 
   /// Initialize auth state from secure storage.
   /// Call this on app startup.
@@ -61,16 +62,16 @@ class LoginRepository {
 
       // Cache in memory
       _cachedLoginResponse = response;
-      _currentUser = response.user;
+      _currentUser = response.data.user;
 
       // Persist to secure storage
       await Future.wait([
-        _storage.saveAccessToken(response.accessToken),
-        _storage.saveRefreshToken(response.refreshToken),
-        _storage.saveUser(response.user.toJson()),
+        _storage.saveAccessToken(response.data.accessToken),
+        _storage.saveRefreshToken(response.data.refreshToken),
+        _storage.saveUser(response.data.user.toJson()),
       ]);
 
-      return Result.ok(response.user);
+      return Result.ok(response.data.user);
     } on DioException catch (e) {
       // 401 during login specifically means invalid credentials
       if (e.response?.statusCode == 401) {
@@ -115,13 +116,13 @@ class LoginRepository {
 
       // Update cache
       _cachedLoginResponse = response;
-      _currentUser = response.user;
+      _currentUser = response.data.user;
 
       // Update storage
       await Future.wait([
-        _storage.saveAccessToken(response.accessToken),
-        _storage.saveRefreshToken(response.refreshToken),
-        _storage.saveUser(response.user.toJson()),
+        _storage.saveAccessToken(response.data.accessToken),
+        _storage.saveRefreshToken(response.data.refreshToken),
+        _storage.saveUser(response.data.user.toJson()),
       ]);
 
       return const Result.ok(null);
@@ -147,24 +148,36 @@ class LoginRepository {
   /// Maps Dio exceptions to typed app exceptions.
   Exception _mapDioException(DioException e) {
     switch (e.type) {
-      case DioExceptionType.connectionTimeout:
-      case DioExceptionType.sendTimeout:
-      case DioExceptionType.receiveTimeout:
+      case DioExceptionType.connectionTimeout ||
+           DioExceptionType.sendTimeout ||
+           DioExceptionType.receiveTimeout:
         return const TimeoutException();
       case DioExceptionType.connectionError:
         return const NetworkException();
       case DioExceptionType.badResponse:
         final statusCode = e.response?.statusCode;
         final data = e.response?.data;
-        final message = data is Map ? data['message'] as String? : null;
+
+        String? message;
+        String? errorCode;
+
+        if (data is Map<String, dynamic>) {
+          try {
+            final errorResponse = ErrorResponse.fromJson(data);
+            message = errorResponse.message;
+            errorCode = errorResponse.errorCode;
+          } catch (_) {
+            message = data['message'] as String?;
+          }
+        }
 
         if (statusCode != null && statusCode >= 500) {
           return ServerException(message ?? 'Server error', statusCode);
         }
-        // Return ApiException with status code - caller decides meaning
+        // Return ApiException with status code and errorCode - caller decides meaning
         // 401 during login = invalid credentials
         // 401 during authenticated request = session expired
-        return ApiException(message ?? 'Request failed', statusCode);
+        return ApiException(message ?? 'Request failed', statusCode, errorCode);
       case DioExceptionType.cancel:
         return const ApiException('Request cancelled');
       case DioExceptionType.badCertificate:

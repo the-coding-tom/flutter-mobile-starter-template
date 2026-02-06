@@ -7,12 +7,23 @@ part 'login_response.g.dart';
 @freezed
 sealed class LoginResponse with _$LoginResponse {
   const factory LoginResponse({
-    required String accessToken,
-    required String refreshToken,
-    required int expiresIn,
-    required User user,
+    required String message,
+    required LoginResponseData data,
   }) = _LoginResponse;
 
   factory LoginResponse.fromJson(Map<String, dynamic> json) =>
       _$LoginResponseFromJson(json);
+}
+
+@freezed
+sealed class LoginResponseData with _$LoginResponseData {
+  const factory LoginResponseData({
+    required String accessToken,
+    required String refreshToken,
+    required int expiresIn,
+    required User user,
+  }) = _LoginResponseData;
+
+  factory LoginResponseData.fromJson(Map<String, dynamic> json) =>
+      _$LoginResponseDataFromJson(json);
 }

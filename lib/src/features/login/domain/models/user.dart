@@ -6,7 +6,7 @@ part 'user.g.dart';
 @freezed
 sealed class User with _$User {
   const factory User({
-    required String id,
+    required int id,
     required String email,
     required String name,
     String? photoUrl,
