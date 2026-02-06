@@ -40,4 +40,4 @@ final class AppInitializationProvider
   }
 }
 
-String _$appInitializationHash() => r'2b49eaa7ec387ce4be4146930373aab8fdb0576f';
+String _$appInitializationHash() => r'aa252b309e5a91d24b1aad2c26de009f929b4f34';

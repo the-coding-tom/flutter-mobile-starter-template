@@ -22,25 +22,3 @@ class InvalidPasswordException extends LoginException {
 class InvalidCredentialsException extends LoginException {
   const InvalidCredentialsException() : super('Invalid email or password');
 }
-
-/// Thrown when no refresh token is available.
-class NoRefreshTokenException extends LoginException {
-  const NoRefreshTokenException() : super('No refresh token available');
-}
-
-/// Thrown when token refresh fails.
-class TokenRefreshException extends LoginException {
-  const TokenRefreshException()
-      : super('Failed to refresh authentication token');
-}
-
-/// Thrown when user session has expired.
-class SessionExpiredException extends LoginException {
-  const SessionExpiredException()
-      : super('Your session has expired. Please log in again');
-}
-
-/// Thrown when user is not authenticated.
-class NotAuthenticatedException extends LoginException {
-  const NotAuthenticatedException() : super('User is not authenticated');
-}

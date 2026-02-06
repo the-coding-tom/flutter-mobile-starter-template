@@ -1,7 +1,7 @@
 import 'package:riverpod_annotation/riverpod_annotation.dart';
+import '../../../core/auth/domain/models/user.dart';
 import '../../../core/types/result.dart';
 import '../data/repositories/login_repository.dart';
-import '../domain/models/user.dart';
 
 part 'login_controller.g.dart';
 

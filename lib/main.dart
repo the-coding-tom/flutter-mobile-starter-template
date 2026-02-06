@@ -1,14 +1,14 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:riverpod_annotation/riverpod_annotation.dart';
+import 'src/core/auth/data/repositories/auth_repository.dart';
 import 'src/core/routing/app_router.dart';
-import 'src/features/login/data/repositories/login_repository.dart';
 
 part 'main.g.dart';
 
 @riverpod
 Future<void> appInitialization(Ref ref) async {
-  await ref.read(loginRepositoryProvider).initialize();
+  await ref.read(authRepositoryProvider).initialize();
 }
 
 void main() {

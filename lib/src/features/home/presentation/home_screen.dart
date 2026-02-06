@@ -1,8 +1,8 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
+import '../../../core/auth/data/repositories/auth_repository.dart';
 import '../../../core/network/health/health_check_provider.dart';
-import '../../login/data/repositories/login_repository.dart';
 
 class HomeScreen extends ConsumerWidget {
   const HomeScreen({super.key});
@@ -10,7 +10,7 @@ class HomeScreen extends ConsumerWidget {
   @override
   Widget build(BuildContext context, WidgetRef ref) {
     final health = ref.watch(healthCheckProvider);
-    final user = ref.watch(loginRepositoryProvider).currentUser;
+    final user = ref.watch(authRepositoryProvider).currentUser;
 
     return Scaffold(
       appBar: AppBar(
@@ -37,7 +37,7 @@ class HomeScreen extends ConsumerWidget {
           IconButton(
             icon: const Icon(Icons.logout),
             onPressed: () async {
-              await ref.read(loginRepositoryProvider).logout();
+              await ref.read(authRepositoryProvider).logout();
               if (context.mounted) {
                 context.go('/login');
               }

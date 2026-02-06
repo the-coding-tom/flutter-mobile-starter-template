@@ -12,7 +12,6 @@ LoginService loginService(Ref ref) {
 }
 
 /// Service for login API calls.
-/// Handles raw HTTP requests to the login/logout/refresh endpoints.
 class LoginService {
   final Dio _dio;
 
@@ -22,21 +21,6 @@ class LoginService {
     final response = await _dio.post(
       '/api/v1/auth/login',
       data: request.toJson(),
-    );
-    return LoginResponse.fromJson(response.data);
-  }
-
-  Future<void> logout(String refreshToken) async {
-    await _dio.post(
-      '/api/v1/auth/logout',
-      data: {'refreshToken': refreshToken},
-    );
-  }
-
-  Future<LoginResponse> refreshToken(String refreshToken) async {
-    final response = await _dio.post(
-      '/api/v1/auth/refresh',
-      data: {'refreshToken': refreshToken},
     );
     return LoginResponse.fromJson(response.data);
   }

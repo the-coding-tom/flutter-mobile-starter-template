@@ -2,8 +2,8 @@ import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
 import '../../../core/error/app_exceptions.dart';
-import '../../../shared/validators/login_validators.dart';
-import '../../../shared/widgets/loading_button.dart';
+import '../../../core/validators/login_validators.dart';
+import '../../../core/widgets/loading_button.dart';
 import '../domain/exceptions/login_exceptions.dart';
 import 'login_controller.dart';
 
