@@ -247,6 +247,15 @@ class _MfaSetupDialogState extends State<MfaSetupDialog> {
                   ),
           ),
         ),
+        const SizedBox(height: 12),
+        TextButton(
+          onPressed: () => Navigator.of(context).pop(),
+          style: TextButton.styleFrom(foregroundColor: _mutedColor),
+          child: Text(
+            'Cancel',
+            style: GoogleFonts.inter(fontWeight: FontWeight.w500),
+          ),
+        ),
       ],
     );
   }
