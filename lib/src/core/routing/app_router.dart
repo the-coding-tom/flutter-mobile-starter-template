@@ -2,12 +2,20 @@ import 'package:go_router/go_router.dart';
 import 'package:riverpod_annotation/riverpod_annotation.dart';
 import '../auth/data/repositories/auth_repository.dart';
 import '../../features/login/presentation/login_screen.dart';
+import '../../features/register/presentation/register_screen.dart';
+import '../../features/forgot_password/presentation/forgot_password_screen.dart';
+import '../../features/reset_password/presentation/reset_password_screen.dart';
 import '../../features/home/presentation/home_screen.dart';
 
 part 'app_router.g.dart';
 
 /// Routes that don't require authentication.
-const publicRoutes = {'/login'};
+const publicRoutes = {
+  '/login',
+  '/register',
+  '/forgot-password',
+  '/reset-password',
+};
 
 @riverpod
 GoRouter goRouter(Ref ref) {
@@ -24,8 +32,10 @@ GoRouter goRouter(Ref ref) {
         return '/login';
       }
 
-      // Logged in + on login page -> redirect to home
-      if (isLoggedIn && state.matchedLocation == '/login') {
+      // Logged in + on login/register page -> redirect to home
+      if (isLoggedIn &&
+          (state.matchedLocation == '/login' ||
+              state.matchedLocation == '/register')) {
         return '/';
       }
 
@@ -36,6 +46,25 @@ GoRouter goRouter(Ref ref) {
         path: '/login',
         name: 'login',
         builder: (context, state) => const LoginScreen(),
+      ),
+      GoRoute(
+        path: '/register',
+        name: 'register',
+        builder: (context, state) => const RegisterScreen(),
+      ),
+
+      GoRoute(
+        path: '/forgot-password',
+        name: 'forgot-password',
+        builder: (context, state) => const ForgotPasswordScreen(),
+      ),
+      GoRoute(
+        path: '/reset-password',
+        name: 'reset-password',
+        builder: (context, state) {
+          final token = state.uri.queryParameters['token'];
+          return ResetPasswordScreen(token: token);
+        },
       ),
       GoRoute(
         path: '/',

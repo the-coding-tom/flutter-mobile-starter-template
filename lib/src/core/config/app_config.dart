@@ -20,6 +20,13 @@ class AppConfig {
     receiveTimeout: Duration(seconds: 30),
   );
 
+  static const dev2 = AppConfig._(
+    environment: Environment.dev,
+    baseUrl: 'http://192.168.100.182:3000',
+    connectTimeout: Duration(seconds: 30),
+    receiveTimeout: Duration(seconds: 30),
+  );
+
   static const staging = AppConfig._(
     environment: Environment.staging,
     baseUrl: 'https://staging.example.com',
@@ -34,7 +41,7 @@ class AppConfig {
     receiveTimeout: Duration(seconds: 30),
   );
 
-  static AppConfig _current = dev;
+  static AppConfig _current = dev2;
 
   static AppConfig get current => _current;
 
