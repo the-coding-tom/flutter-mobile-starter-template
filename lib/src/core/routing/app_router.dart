@@ -3,6 +3,7 @@ import 'package:riverpod_annotation/riverpod_annotation.dart';
 import '../auth/data/repositories/auth_repository.dart';
 import '../../features/login/presentation/login_screen.dart';
 import '../../features/register/presentation/register_screen.dart';
+import '../../features/register/presentation/register_success_screen.dart';
 import '../../features/forgot_password/presentation/forgot_password_screen.dart';
 import '../../features/reset_password/presentation/reset_password_screen.dart';
 import '../../features/home/presentation/home_screen.dart';
@@ -15,6 +16,7 @@ const publicRoutes = {
   '/register',
   '/forgot-password',
   '/reset-password',
+  '/register/success',
 };
 
 @riverpod
@@ -51,8 +53,14 @@ GoRouter goRouter(Ref ref) {
         path: '/register',
         name: 'register',
         builder: (context, state) => const RegisterScreen(),
+        routes: [
+          GoRoute(
+            path: 'success',
+            name: 'register-success',
+            builder: (context, state) => const RegisterSuccessScreen(),
+          ),
+        ],
       ),
-
       GoRoute(
         path: '/forgot-password',
         name: 'forgot-password',

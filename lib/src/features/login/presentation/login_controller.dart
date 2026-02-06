@@ -24,7 +24,10 @@ class LoginController extends _$LoginController {
     // Pattern match on Result
     state = switch (result) {
       Ok(value: final user) => AsyncValue.data(user),
-      Failure(error: final error) => AsyncValue.error(error, StackTrace.current),
+      Failure(error: final error) => AsyncValue.error(
+        error,
+        StackTrace.current,
+      ),
     };
   }
 }

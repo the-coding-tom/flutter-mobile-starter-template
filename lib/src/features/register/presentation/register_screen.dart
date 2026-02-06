@@ -4,6 +4,7 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
 import 'package:google_fonts/google_fonts.dart';
 import 'package:font_awesome_flutter/font_awesome_flutter.dart';
+import 'register_controller.dart';
 
 class RegisterScreen extends ConsumerStatefulWidget {
   const RegisterScreen({super.key});
@@ -21,7 +22,6 @@ class _RegisterScreenState extends ConsumerState<RegisterScreen> {
   bool _obscurePassword = true;
   bool _agreedToTerms = false;
   bool _showPasswordRequirements = false;
-  bool _isLoading = false;
 
   // Design Colors
   static const _backgroundColor = Color(0xFFF6F5F1);
@@ -42,18 +42,31 @@ class _RegisterScreenState extends ConsumerState<RegisterScreen> {
   void _handleRegister() async {
     if (!_formKey.currentState!.validate() ||
         !_agreedToTerms ||
-        !_areAllRequirementsMet)
+        !_areAllRequirementsMet) {
       return;
+    }
 
-    setState(() => _isLoading = true);
+    final success = await ref
+        .read(registerControllerProvider.notifier)
+        .register(
+          name: _nameController.text.trim(),
+          email: _emailController.text.trim(),
+          password: _passwordController.text,
+          confirmPassword: _passwordController.text,
+        );
 
-    // Simulate API call
-    await Future.delayed(const Duration(seconds: 2));
-
-    if (mounted) {
-      setState(() => _isLoading = false);
-      // Navigate to dashboard or confirmation
-      context.go('/');
+    if (success && mounted) {
+      context.go('/register/success');
+    } else if (mounted) {
+      final error = ref.read(registerControllerProvider).error;
+      if (error != null) {
+        ScaffoldMessenger.of(context).showSnackBar(
+          SnackBar(
+            content: Text(error.toString()),
+            backgroundColor: Colors.red,
+          ),
+        );
+      }
     }
   }
 
@@ -270,7 +283,7 @@ class _RegisterScreenState extends ConsumerState<RegisterScreen> {
                     height: 48,
                     child: ElevatedButton(
                       onPressed:
-                          (_isLoading ||
+                          (ref.watch(registerControllerProvider).isLoading ||
                               !_agreedToTerms ||
                               !_areAllRequirementsMet)
                           ? null
@@ -287,7 +300,7 @@ class _RegisterScreenState extends ConsumerState<RegisterScreen> {
                         ),
                         padding: EdgeInsets.zero,
                       ),
-                      child: _isLoading
+                      child: ref.watch(registerControllerProvider).isLoading
                           ? SizedBox(
                               height: 20,
                               width: 20,

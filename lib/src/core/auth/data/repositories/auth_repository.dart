@@ -141,8 +141,8 @@ class AuthRepository {
   Exception _mapDioException(DioException e) {
     switch (e.type) {
       case DioExceptionType.connectionTimeout ||
-           DioExceptionType.sendTimeout ||
-           DioExceptionType.receiveTimeout:
+          DioExceptionType.sendTimeout ||
+          DioExceptionType.receiveTimeout:
         return const TimeoutException();
       case DioExceptionType.connectionError:
         return const NetworkException();
