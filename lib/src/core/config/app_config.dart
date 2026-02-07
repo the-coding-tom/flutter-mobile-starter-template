@@ -41,7 +41,7 @@ class AppConfig {
     receiveTimeout: Duration(seconds: 30),
   );
 
-  static AppConfig _current = dev2;
+  static AppConfig _current = dev;
 
   static AppConfig get current => _current;
 
