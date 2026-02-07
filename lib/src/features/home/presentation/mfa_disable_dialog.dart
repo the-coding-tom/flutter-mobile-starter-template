@@ -1,16 +1,20 @@
 import 'package:flutter/material.dart';
+import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:google_fonts/google_fonts.dart';
 
-class MfaDisableDialog extends StatefulWidget {
+import '../../../core/types/result.dart';
+import 'package:flutter_mobile_app_starter_template/src/features/home/data/repositories/security_repository.dart';
+
+class MfaDisableDialog extends ConsumerStatefulWidget {
   final VoidCallback onDisable;
 
   const MfaDisableDialog({super.key, required this.onDisable});
 
   @override
-  State<MfaDisableDialog> createState() => _MfaDisableDialogState();
+  ConsumerState<MfaDisableDialog> createState() => _MfaDisableDialogState();
 }
 
-class _MfaDisableDialogState extends State<MfaDisableDialog> {
+class _MfaDisableDialogState extends ConsumerState<MfaDisableDialog> {
   final TextEditingController _codeController = TextEditingController();
   bool _isLoading = false;
 
@@ -35,16 +39,27 @@ class _MfaDisableDialogState extends State<MfaDisableDialog> {
     return isSixDigits || isEightChars;
   }
 
-  Future<void> _handleDisable() async {
+  void _handleDisable() async {
     if (!_isValid) return;
 
     setState(() => _isLoading = true);
-    // Simulate API call
-    await Future.delayed(const Duration(seconds: 1));
 
-    if (mounted) {
-      widget.onDisable();
-      Navigator.of(context).pop();
+    final code = _codeController.text.trim().replaceAll('-', '');
+    final result = await ref.read(securityRepositoryProvider).disableMfa(code);
+
+    if (!mounted) return;
+
+    switch (result) {
+      case Ok():
+        // await ref.read(authRepositoryProvider).setMfaEnabled(false); // Done in repo
+        if (!mounted) return;
+        widget.onDisable();
+        Navigator.of(context).pop();
+      case Failure(:final error):
+        setState(() => _isLoading = false);
+        ScaffoldMessenger.of(
+          context,
+        ).showSnackBar(SnackBar(content: Text(error.toString())));
     }
   }
 
@@ -63,7 +78,7 @@ class _MfaDisableDialogState extends State<MfaDisableDialog> {
               height: 48,
               width: 48,
               decoration: BoxDecoration(
-                color: _destructiveColor.withOpacity(0.1),
+                color: _destructiveColor.withValues(alpha: 0.1),
                 shape: BoxShape.circle,
               ),
               alignment: Alignment.center,
@@ -105,7 +120,7 @@ class _MfaDisableDialogState extends State<MfaDisableDialog> {
               decoration: InputDecoration(
                 hintText: 'CODE',
                 hintStyle: GoogleFonts.robotoMono(
-                  color: _mutedColor.withOpacity(0.5),
+                  color: _mutedColor.withValues(alpha: 0.5),
                 ),
                 contentPadding: const EdgeInsets.symmetric(vertical: 14),
                 border: OutlineInputBorder(
@@ -153,8 +168,8 @@ class _MfaDisableDialogState extends State<MfaDisableDialog> {
                     style: ElevatedButton.styleFrom(
                       backgroundColor: _destructiveColor,
                       foregroundColor: Colors.white,
-                      disabledBackgroundColor: _destructiveColor.withOpacity(
-                        0.5,
+                      disabledBackgroundColor: _destructiveColor.withValues(
+                        alpha: 0.5,
                       ),
                       padding: const EdgeInsets.symmetric(vertical: 12),
                       shape: RoundedRectangleBorder(

@@ -2,22 +2,28 @@ import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 import 'package:google_fonts/google_fonts.dart';
 import 'package:font_awesome_flutter/font_awesome_flutter.dart';
+import 'dart:convert';
+import 'package:flutter_riverpod/flutter_riverpod.dart';
+
+import '../../../core/types/result.dart';
+import 'package:flutter_mobile_app_starter_template/src/features/home/data/repositories/security_repository.dart';
 
 enum MfaSetupStep { intro, scan, verify, backup, success }
 
-class MfaSetupDialog extends StatefulWidget {
+class MfaSetupDialog extends ConsumerStatefulWidget {
   final VoidCallback onComplete;
 
   const MfaSetupDialog({super.key, required this.onComplete});
 
   @override
-  State<MfaSetupDialog> createState() => _MfaSetupDialogState();
+  ConsumerState<MfaSetupDialog> createState() => _MfaSetupDialogState();
 }
 
-class _MfaSetupDialogState extends State<MfaSetupDialog> {
+class _MfaSetupDialogState extends ConsumerState<MfaSetupDialog> {
   MfaSetupStep _step = MfaSetupStep.intro;
   bool _isLoading = false;
   String _manualEntryKey = "";
+  String? _qrCodeDataUrl; // Store the QR code data URL
   final List<String> _backupCodes = [];
   final TextEditingController _otpController = TextEditingController();
 
@@ -37,51 +43,59 @@ class _MfaSetupDialogState extends State<MfaSetupDialog> {
 
   void _handleGetStarted() async {
     setState(() => _isLoading = true);
-    // Simulate setup API call
-    await Future.delayed(const Duration(seconds: 1));
-    setState(() {
-      _isLoading = false;
-      _manualEntryKey = "ABCD-1234-EFGH-5678"; // Mock key
-      _step = MfaSetupStep.scan;
-    });
+
+    final result = await ref.read(securityRepositoryProvider).setupMfa();
+
+    if (!mounted) return;
+
+    switch (result) {
+      case Ok(:final value):
+        setState(() {
+          _isLoading = false;
+          _manualEntryKey = value.data.manualEntryKey;
+          _qrCodeDataUrl = value.data.qrCode;
+          _step = MfaSetupStep.scan;
+        });
+      case Failure(:final error):
+        setState(() => _isLoading = false);
+        ScaffoldMessenger.of(
+          context,
+        ).showSnackBar(SnackBar(content: Text(error.toString())));
+    }
   }
 
   void _handleVerify() async {
     if (_otpController.text.length != 6) return;
 
     setState(() => _isLoading = true);
-    // Simulate verify API call
-    await Future.delayed(const Duration(seconds: 1));
 
-    setState(() {
-      _isLoading = false;
-      // Mock backup codes
-      _backupCodes.addAll([
-        '1A2B-3C4D',
-        '5E6F-7G8H',
-        '9I0J-1K2L',
-        '3M4N-5O6P',
-        '7Q8R-9S0T',
-        '1U2V-3W4X',
-        '5Y6Z-7A8B',
-        '9C0D-1E2F',
-      ]);
-      _step = MfaSetupStep.backup;
-    });
+    final result = await ref
+        .read(securityRepositoryProvider)
+        .verifyMfa(_otpController.text);
+
+    if (!mounted) return;
+
+    switch (result) {
+      case Ok(:final value):
+        setState(() {
+          _isLoading = false;
+          _backupCodes.addAll(value.data.backupCodes);
+          _step = MfaSetupStep.backup;
+        });
+      case Failure(:final error):
+        setState(() => _isLoading = false);
+        ScaffoldMessenger.of(
+          context,
+        ).showSnackBar(SnackBar(content: Text(error.toString())));
+    }
   }
 
-  void _copyToClipboard(String text, String message) {
+  void _copyToClipboard(String text) {
     Clipboard.setData(ClipboardData(text: text));
-    ScaffoldMessenger.of(context).showSnackBar(
-      SnackBar(content: Text(message), duration: const Duration(seconds: 2)),
-    );
   }
 
   void _copyBackupCodes() {
-    _copyToClipboard(
-      _backupCodes.join('\n'),
-      'Backup codes copied to clipboard',
-    );
+    _copyToClipboard(_backupCodes.join('\n'));
   }
 
   @override
@@ -165,7 +179,7 @@ class _MfaSetupDialogState extends State<MfaSetupDialog> {
           height: 64,
           width: 64,
           decoration: BoxDecoration(
-            color: _foregroundColor.withOpacity(0.1),
+            color: _foregroundColor.withValues(alpha: 0.1),
             shape: BoxShape.circle,
           ),
           alignment: Alignment.center,
@@ -267,7 +281,7 @@ class _MfaSetupDialogState extends State<MfaSetupDialog> {
           height: 64,
           width: 64,
           decoration: BoxDecoration(
-            color: _foregroundColor.withOpacity(0.1),
+            color: _foregroundColor.withValues(alpha: 0.1),
             shape: BoxShape.circle,
           ),
           alignment: Alignment.center,
@@ -291,21 +305,34 @@ class _MfaSetupDialogState extends State<MfaSetupDialog> {
         ),
         const SizedBox(height: 24),
 
-        // Mock QR Code placeholder
+        // QR Code Display
         Container(
-          width: 200,
-          height: 200,
+          width: 180,
+          height: 180,
           decoration: BoxDecoration(
             border: Border.all(color: _borderColor, width: 2),
             borderRadius: BorderRadius.circular(12),
             color: Colors.white,
           ),
           alignment: Alignment.center,
-          child: const Icon(
-            Icons.qr_code_2,
-            size: 150,
-            color: _foregroundColor,
-          ),
+          child: _qrCodeDataUrl != null
+              ? ClipRRect(
+                  borderRadius: BorderRadius.circular(10),
+                  child: Image.memory(
+                    base64Decode(_qrCodeDataUrl!.split(',').last),
+                    fit: BoxFit.cover,
+                    errorBuilder: (context, error, stackTrace) => const Icon(
+                      Icons.qr_code_2,
+                      size: 140,
+                      color: _foregroundColor,
+                    ),
+                  ),
+                )
+              : const SizedBox(
+                  height: 20,
+                  width: 20,
+                  child: CircularProgressIndicator(),
+                ),
         ),
 
         const SizedBox(height: 24),
@@ -317,20 +344,53 @@ class _MfaSetupDialogState extends State<MfaSetupDialog> {
         Container(
           padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 8),
           decoration: BoxDecoration(
-            color: _secondaryColor.withOpacity(0.5),
+            color: _secondaryColor.withValues(alpha: 0.5),
             borderRadius: BorderRadius.circular(8),
+            border: Border.all(color: _borderColor),
           ),
           child: Row(
             mainAxisSize: MainAxisSize.min,
             children: [
-              Text(
-                _manualEntryKey,
-                style: GoogleFonts.robotoMono(fontSize: 14, letterSpacing: 1),
+              Flexible(
+                child: Text(
+                  _manualEntryKey,
+                  style: GoogleFonts.robotoMono(
+                    fontSize: 14,
+                    letterSpacing: 1,
+                    fontWeight: FontWeight.w500,
+                  ),
+                  overflow: TextOverflow.ellipsis,
+                  maxLines: 1,
+                ),
               ),
-              const SizedBox(width: 8),
-              GestureDetector(
-                onTap: () => _copyToClipboard(_manualEntryKey, 'Key copied'),
-                child: const Icon(Icons.copy, size: 16, color: _mutedColor),
+              const SizedBox(width: 12),
+              InkWell(
+                onTap: () => _copyToClipboard(_manualEntryKey),
+                borderRadius: BorderRadius.circular(4),
+                child: Container(
+                  padding: const EdgeInsets.symmetric(
+                    horizontal: 8,
+                    vertical: 4,
+                  ),
+                  decoration: BoxDecoration(
+                    color: _foregroundColor.withValues(alpha: 0.05),
+                    borderRadius: BorderRadius.circular(4),
+                  ),
+                  child: Row(
+                    children: [
+                      const Icon(Icons.copy, size: 14, color: _foregroundColor),
+                      const SizedBox(width: 4),
+                      Text(
+                        'Copy',
+                        style: GoogleFonts.inter(
+                          fontSize: 12,
+                          fontWeight: FontWeight.w600,
+                          color: _foregroundColor,
+                        ),
+                      ),
+                    ],
+                  ),
+                ),
               ),
             ],
           ),
@@ -397,7 +457,7 @@ class _MfaSetupDialogState extends State<MfaSetupDialog> {
           height: 64,
           width: 64,
           decoration: BoxDecoration(
-            color: _foregroundColor.withOpacity(0.1),
+            color: _foregroundColor.withValues(alpha: 0.1),
             shape: BoxShape.circle,
           ),
           alignment: Alignment.center,
@@ -526,7 +586,7 @@ class _MfaSetupDialogState extends State<MfaSetupDialog> {
           height: 64,
           width: 64,
           decoration: BoxDecoration(
-            color: _foregroundColor.withOpacity(0.1),
+            color: _foregroundColor.withValues(alpha: 0.1),
             shape: BoxShape.circle,
           ),
           alignment: Alignment.center,
@@ -552,7 +612,7 @@ class _MfaSetupDialogState extends State<MfaSetupDialog> {
         Container(
           padding: const EdgeInsets.all(16),
           decoration: BoxDecoration(
-            color: _secondaryColor.withOpacity(0.3),
+            color: _secondaryColor.withValues(alpha: 0.3),
             borderRadius: BorderRadius.circular(8),
             border: Border.all(color: _borderColor),
           ),
@@ -604,7 +664,7 @@ class _MfaSetupDialogState extends State<MfaSetupDialog> {
         Container(
           padding: const EdgeInsets.all(12),
           decoration: BoxDecoration(
-            color: Colors.amber.withOpacity(0.1),
+            color: Colors.amber.withValues(alpha: 0.1),
             border: Border.all(color: Colors.amber.shade200),
             borderRadius: BorderRadius.circular(8),
           ),
@@ -654,7 +714,7 @@ class _MfaSetupDialogState extends State<MfaSetupDialog> {
           height: 64,
           width: 64,
           decoration: BoxDecoration(
-            color: _successColor.withOpacity(0.1),
+            color: _successColor.withValues(alpha: 0.1),
             shape: BoxShape.circle,
           ),
           alignment: Alignment.center,
@@ -680,9 +740,9 @@ class _MfaSetupDialogState extends State<MfaSetupDialog> {
         Container(
           padding: const EdgeInsets.all(16),
           decoration: BoxDecoration(
-            color: _successColor.withOpacity(0.1),
+            color: _successColor.withValues(alpha: 0.1),
             borderRadius: BorderRadius.circular(8),
-            border: Border.all(color: _successColor.withOpacity(0.3)),
+            border: Border.all(color: _successColor.withValues(alpha: 0.3)),
           ),
           child: Row(
             children: [
@@ -738,7 +798,7 @@ class _MfaSetupDialogState extends State<MfaSetupDialog> {
     return Container(
       padding: const EdgeInsets.all(12),
       decoration: BoxDecoration(
-        border: Border.all(color: _borderColor),
+        color: _backgroundColor.withValues(alpha: 0.5),
         borderRadius: BorderRadius.circular(8),
       ),
       child: Row(
@@ -748,7 +808,7 @@ class _MfaSetupDialogState extends State<MfaSetupDialog> {
             width: 24,
             height: 24,
             decoration: BoxDecoration(
-              color: _foregroundColor.withOpacity(0.1),
+              color: _foregroundColor.withValues(alpha: 0.1),
               shape: BoxShape.circle,
             ),
             alignment: Alignment.center,

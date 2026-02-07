@@ -1,3 +1,4 @@
+import 'dart:async';
 import 'package:dio/dio.dart';
 import 'package:flutter/services.dart';
 import 'package:riverpod_annotation/riverpod_annotation.dart';
@@ -19,6 +20,13 @@ AuthRepository authRepository(Ref ref) {
   );
 }
 
+@riverpod
+Stream<User?> currentUser(Ref ref) async* {
+  final repo = ref.watch(authRepositoryProvider);
+  yield repo.currentUser;
+  yield* repo.authStateChanges;
+}
+
 /// Repository for session management.
 /// Acts as the source of truth for auth state.
 /// Uses AuthService for API calls and SecureStorageService for persistence.
@@ -30,6 +38,9 @@ class AuthRepository {
   String? _accessToken;
   String? _refreshToken;
   bool _initialized = false;
+
+  final _authStateController = StreamController<User?>.broadcast();
+  Stream<User?> get authStateChanges => _authStateController.stream;
 
   AuthRepository(this._authService, this._storage);
 
@@ -54,6 +65,7 @@ class AuthRepository {
       _refreshToken = await _storage.getRefreshToken();
     }
     _initialized = true;
+    _authStateController.add(_currentUser);
   }
 
   /// Sets the session after successful login.
@@ -72,6 +84,21 @@ class AuthRepository {
       _storage.saveRefreshToken(refreshToken),
       _storage.saveUser(user.toJson()),
     ]);
+    _authStateController.add(_currentUser);
+  }
+
+  Future<void> setMfaEnabled(bool enabled) async {
+    if (_currentUser == null) return;
+
+    // Create new user with updated MFA status
+    final updatedUser = _currentUser!.copyWith(
+      totpEnabled: enabled,
+      mfaEnabled: enabled,
+    );
+    _currentUser = updatedUser;
+
+    await _storage.saveUser(updatedUser.toJson());
+    _authStateController.add(_currentUser);
   }
 
   Future<Result<void>> logout() async {
@@ -91,6 +118,7 @@ class AuthRepository {
 
     // Clear secure storage
     await _storage.clearAuthData();
+    _authStateController.add(null);
 
     return const Result.ok(null);
   }
@@ -115,6 +143,7 @@ class AuthRepository {
         _storage.saveRefreshToken(response.data.refreshToken),
         _storage.saveUser(response.data.user.toJson()),
       ]);
+      _authStateController.add(_currentUser);
 
       return const Result.ok(null);
     } on DioException catch (e) {
@@ -131,6 +160,23 @@ class AuthRepository {
     _accessToken = null;
     _refreshToken = null;
     await _storage.clearAuthData();
+    _authStateController.add(null);
+  }
+
+  Future<Result<User>> getProfile() async {
+    try {
+      final user = await _authService.getProfile();
+
+      _currentUser = user;
+      await _storage.saveUser(user.toJson());
+      _authStateController.add(_currentUser);
+
+      return Result.ok(user);
+    } on DioException catch (e) {
+      return Result.error(_mapDioException(e));
+    } catch (e) {
+      return Result.error(UnknownException(e.toString()));
+    }
   }
 
   /// Maps Dio exceptions to typed app exceptions.

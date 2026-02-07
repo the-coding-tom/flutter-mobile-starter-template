@@ -18,10 +18,12 @@ sealed class LoginResponse with _$LoginResponse {
 @freezed
 sealed class LoginResponseData with _$LoginResponseData {
   const factory LoginResponseData({
-    required String accessToken,
-    required String refreshToken,
-    required int expiresIn,
-    required User user,
+    String? accessToken,
+    String? refreshToken,
+    int? expiresIn,
+    User? user,
+    bool? requiresTwoFactor,
+    String? sessionToken,
   }) = _LoginResponseData;
 
   factory LoginResponseData.fromJson(Map<String, dynamic> json) =>

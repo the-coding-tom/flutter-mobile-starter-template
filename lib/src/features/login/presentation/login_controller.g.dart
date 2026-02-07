@@ -13,7 +13,7 @@ part of 'login_controller.dart';
 final loginControllerProvider = LoginControllerProvider._();
 
 final class LoginControllerProvider
-    extends $NotifierProvider<LoginController, AsyncValue<User?>> {
+    extends $NotifierProvider<LoginController, AsyncValue<LoginResult?>> {
   LoginControllerProvider._()
     : super(
         from: null,
@@ -33,27 +33,28 @@ final class LoginControllerProvider
   LoginController create() => LoginController();
 
   /// {@macro riverpod.override_with_value}
-  Override overrideWithValue(AsyncValue<User?> value) {
+  Override overrideWithValue(AsyncValue<LoginResult?> value) {
     return $ProviderOverride(
       origin: this,
-      providerOverride: $SyncValueProvider<AsyncValue<User?>>(value),
+      providerOverride: $SyncValueProvider<AsyncValue<LoginResult?>>(value),
     );
   }
 }
 
-String _$loginControllerHash() => r'e9f09bdc535c37d597042b39821dbbf00e474a74';
+String _$loginControllerHash() => r'717958959b63e5e21a2c4fe0386a41d86ee3265f';
 
-abstract class _$LoginController extends $Notifier<AsyncValue<User?>> {
-  AsyncValue<User?> build();
+abstract class _$LoginController extends $Notifier<AsyncValue<LoginResult?>> {
+  AsyncValue<LoginResult?> build();
   @$mustCallSuper
   @override
   void runBuild() {
-    final ref = this.ref as $Ref<AsyncValue<User?>, AsyncValue<User?>>;
+    final ref =
+        this.ref as $Ref<AsyncValue<LoginResult?>, AsyncValue<LoginResult?>>;
     final element =
         ref.element
             as $ClassProviderElement<
-              AnyNotifier<AsyncValue<User?>, AsyncValue<User?>>,
-              AsyncValue<User?>,
+              AnyNotifier<AsyncValue<LoginResult?>, AsyncValue<LoginResult?>>,
+              AsyncValue<LoginResult?>,
               Object?,
               Object?
             >;

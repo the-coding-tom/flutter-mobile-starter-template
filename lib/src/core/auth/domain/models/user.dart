@@ -12,6 +12,12 @@ sealed class User with _$User {
     String? photoUrl,
     required bool isEmailVerified,
     required String status,
+    bool? totpEnabled,
+    bool? mfaEnabled,
+    String? firstName,
+    String? lastName,
+    String? bio,
+    String? phone,
   }) = _User;
 
   factory User.fromJson(Map<String, dynamic> json) => _$UserFromJson(json);

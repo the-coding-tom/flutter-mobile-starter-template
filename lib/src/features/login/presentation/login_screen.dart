@@ -4,6 +4,7 @@ import 'package:go_router/go_router.dart';
 import 'package:google_fonts/google_fonts.dart';
 import 'package:font_awesome_flutter/font_awesome_flutter.dart';
 import '../../../core/validators/login_validators.dart';
+import '../domain/models/login_result.dart';
 import 'login_controller.dart';
 
 class LoginScreen extends ConsumerStatefulWidget {
@@ -43,12 +44,22 @@ class _LoginScreenState extends ConsumerState<LoginScreen> {
 
     await ref
         .read(loginControllerProvider.notifier)
-        .login(_emailController.text.trim(), _passwordController.text);
+        .login(
+          _emailController.text.trim(),
+          _passwordController.text,
+          rememberMe: _rememberMe,
+        );
+  }
 
-    final state = ref.read(loginControllerProvider);
-    if (mounted && state.hasValue && state.value != null) {
-      context.go('/');
-    }
+  void _showMfaChallengeDialog(String sessionToken, bool rememberMe) {
+    showDialog(
+      context: context,
+      barrierDismissible: false,
+      builder: (context) => _MfaChallengeDialog(
+        sessionToken: sessionToken,
+        rememberMe: rememberMe,
+      ),
+    );
   }
 
   @override
@@ -61,6 +72,11 @@ class _LoginScreenState extends ConsumerState<LoginScreen> {
         ScaffoldMessenger.of(context).showSnackBar(
           SnackBar(content: Text(message), backgroundColor: Colors.red),
         );
+      } else if (next.value is LoginSuccess) {
+        context.go('/');
+      } else if (next.value is LoginMfaRequired) {
+        final mfaData = next.value as LoginMfaRequired;
+        _showMfaChallengeDialog(mfaData.sessionToken, mfaData.rememberMe);
       }
     });
 
@@ -438,6 +454,172 @@ class _SocialButton extends StatelessWidget {
               ),
             ),
           ],
+        ),
+      ),
+    );
+  }
+}
+
+class _MfaChallengeDialog extends ConsumerStatefulWidget {
+  final String sessionToken;
+  final bool rememberMe;
+
+  const _MfaChallengeDialog({
+    required this.sessionToken,
+    required this.rememberMe,
+  });
+
+  @override
+  ConsumerState<_MfaChallengeDialog> createState() =>
+      _MfaChallengeDialogState();
+}
+
+class _MfaChallengeDialogState extends ConsumerState<_MfaChallengeDialog> {
+  final _codeController = TextEditingController();
+  final _formKey = GlobalKey<FormState>(); // Added form key
+
+  @override
+  void dispose() {
+    _codeController.dispose();
+    super.dispose();
+  }
+
+  Future<void> _handleVerify() async {
+    // Basic validation
+    if (_codeController.text.length != 6) return;
+
+    // Use specific method to call controller
+    await ref
+        .read(loginControllerProvider.notifier)
+        .verifyMfaChallenge(
+          widget.sessionToken,
+          _codeController.text.trim(),
+          widget.rememberMe,
+        );
+
+    // Success/Failure handled by listener in LoginScreen
+  }
+
+  @override
+  Widget build(BuildContext context) {
+    final loginState = ref.watch(loginControllerProvider);
+
+    // Constants from LoginScreen - Hardcoded for simplicity in dialog
+    const backgroundColor = Color(0xFFF6F5F1);
+    const foregroundColor = Color(0xFF1E1311);
+    const mutedColor = Color(0xFF696160);
+    const borderColor = Color(0xFFDAD7D0);
+    const inputFillColor = Color(0xFFFCFCF9);
+
+    return Dialog(
+      backgroundColor: backgroundColor,
+      shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(16)),
+      child: Padding(
+        padding: const EdgeInsets.all(24.0),
+        child: Form(
+          // Wrap in Form if using validation, otherwise Column is fine
+          key: _formKey,
+          child: Column(
+            mainAxisSize: MainAxisSize.min,
+            children: [
+              Text(
+                'Authentication Required',
+                style: GoogleFonts.playfairDisplay(
+                  fontSize: 24,
+                  fontWeight: FontWeight.w600,
+                  color: foregroundColor,
+                ),
+                textAlign: TextAlign.center,
+              ),
+              const SizedBox(height: 8),
+              Text(
+                'Enter the 6-digit code from your authenticator app.',
+                style: GoogleFonts.inter(fontSize: 14, color: mutedColor),
+                textAlign: TextAlign.center,
+              ),
+              const SizedBox(height: 24),
+              TextFormField(
+                // Using TextFormField for basic input
+                controller: _codeController,
+                keyboardType: TextInputType.number,
+                maxLength: 6,
+                textAlign: TextAlign.center,
+                style: GoogleFonts.inter(
+                  fontSize: 24,
+                  fontWeight: FontWeight.w600,
+                  letterSpacing: 8,
+                  color: foregroundColor,
+                ),
+                decoration: InputDecoration(
+                  counterText: "",
+                  hintText: '000000',
+                  hintStyle: GoogleFonts.inter(color: borderColor),
+                  filled: true,
+                  fillColor: inputFillColor,
+                  border: OutlineInputBorder(
+                    borderRadius: BorderRadius.circular(8),
+                    borderSide: const BorderSide(color: borderColor),
+                  ),
+                  enabledBorder: OutlineInputBorder(
+                    borderRadius: BorderRadius.circular(8),
+                    borderSide: const BorderSide(color: borderColor),
+                  ),
+                  focusedBorder: OutlineInputBorder(
+                    borderRadius: BorderRadius.circular(8),
+                    borderSide: const BorderSide(color: foregroundColor),
+                  ),
+                ),
+                onChanged: (value) {
+                  // Optional: auto-submit on 6 digits
+                },
+              ),
+              const SizedBox(height: 24),
+              SizedBox(
+                width: double.infinity,
+                height: 48,
+                child: ElevatedButton(
+                  onPressed: loginState.isLoading ? null : _handleVerify,
+                  style: ElevatedButton.styleFrom(
+                    backgroundColor: foregroundColor,
+                    foregroundColor: backgroundColor,
+                    shape: RoundedRectangleBorder(
+                      borderRadius: BorderRadius.circular(8),
+                    ),
+                  ),
+                  child: loginState.isLoading
+                      ? const SizedBox(
+                          height: 20,
+                          width: 20,
+                          child: CircularProgressIndicator(
+                            strokeWidth: 2,
+                            valueColor: AlwaysStoppedAnimation<Color>(
+                              backgroundColor,
+                            ),
+                          ),
+                        )
+                      : Text(
+                          'Verify',
+                          style: GoogleFonts.inter(
+                            fontSize: 16,
+                            fontWeight: FontWeight.w500,
+                          ),
+                        ),
+                ),
+              ),
+              const SizedBox(height: 16),
+              TextButton(
+                onPressed: () =>
+                    Navigator.of(context).pop(), // Just close dialog
+                child: Text(
+                  'Cancel',
+                  style: GoogleFonts.inter(
+                    color: mutedColor,
+                    fontWeight: FontWeight.w500,
+                  ),
+                ),
+              ),
+            ],
+          ),
         ),
       ),
     );

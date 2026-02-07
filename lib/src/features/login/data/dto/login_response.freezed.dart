@@ -293,7 +293,7 @@ $LoginResponseDataCopyWith<$Res> get data {
 /// @nodoc
 mixin _$LoginResponseData {
 
- String get accessToken; String get refreshToken; int get expiresIn; User get user;
+ String? get accessToken; String? get refreshToken; int? get expiresIn; User? get user; bool? get requiresTwoFactor; String? get sessionToken;
 /// Create a copy of LoginResponseData
 /// with the given fields replaced by the non-null parameter values.
 @JsonKey(includeFromJson: false, includeToJson: false)
@@ -306,16 +306,16 @@ $LoginResponseDataCopyWith<LoginResponseData> get copyWith => _$LoginResponseDat
 
 @override
 bool operator ==(Object other) {
-  return identical(this, other) || (other.runtimeType == runtimeType&&other is LoginResponseData&&(identical(other.accessToken, accessToken) || other.accessToken == accessToken)&&(identical(other.refreshToken, refreshToken) || other.refreshToken == refreshToken)&&(identical(other.expiresIn, expiresIn) || other.expiresIn == expiresIn)&&(identical(other.user, user) || other.user == user));
+  return identical(this, other) || (other.runtimeType == runtimeType&&other is LoginResponseData&&(identical(other.accessToken, accessToken) || other.accessToken == accessToken)&&(identical(other.refreshToken, refreshToken) || other.refreshToken == refreshToken)&&(identical(other.expiresIn, expiresIn) || other.expiresIn == expiresIn)&&(identical(other.user, user) || other.user == user)&&(identical(other.requiresTwoFactor, requiresTwoFactor) || other.requiresTwoFactor == requiresTwoFactor)&&(identical(other.sessionToken, sessionToken) || other.sessionToken == sessionToken));
 }
 
 @JsonKey(includeFromJson: false, includeToJson: false)
 @override
-int get hashCode => Object.hash(runtimeType,accessToken,refreshToken,expiresIn,user);
+int get hashCode => Object.hash(runtimeType,accessToken,refreshToken,expiresIn,user,requiresTwoFactor,sessionToken);
 
 @override
 String toString() {
-  return 'LoginResponseData(accessToken: $accessToken, refreshToken: $refreshToken, expiresIn: $expiresIn, user: $user)';
+  return 'LoginResponseData(accessToken: $accessToken, refreshToken: $refreshToken, expiresIn: $expiresIn, user: $user, requiresTwoFactor: $requiresTwoFactor, sessionToken: $sessionToken)';
 }
 
 
@@ -326,11 +326,11 @@ abstract mixin class $LoginResponseDataCopyWith<$Res>  {
   factory $LoginResponseDataCopyWith(LoginResponseData value, $Res Function(LoginResponseData) _then) = _$LoginResponseDataCopyWithImpl;
 @useResult
 $Res call({
- String accessToken, String refreshToken, int expiresIn, User user
+ String? accessToken, String? refreshToken, int? expiresIn, User? user, bool? requiresTwoFactor, String? sessionToken
 });
 
 
-$UserCopyWith<$Res> get user;
+$UserCopyWith<$Res>? get user;
 
 }
 /// @nodoc
@@ -343,22 +343,27 @@ class _$LoginResponseDataCopyWithImpl<$Res>
 
 /// Create a copy of LoginResponseData
 /// with the given fields replaced by the non-null parameter values.
-@pragma('vm:prefer-inline') @override $Res call({Object? accessToken = null,Object? refreshToken = null,Object? expiresIn = null,Object? user = null,}) {
+@pragma('vm:prefer-inline') @override $Res call({Object? accessToken = freezed,Object? refreshToken = freezed,Object? expiresIn = freezed,Object? user = freezed,Object? requiresTwoFactor = freezed,Object? sessionToken = freezed,}) {
   return _then(_self.copyWith(
-accessToken: null == accessToken ? _self.accessToken : accessToken // ignore: cast_nullable_to_non_nullable
-as String,refreshToken: null == refreshToken ? _self.refreshToken : refreshToken // ignore: cast_nullable_to_non_nullable
-as String,expiresIn: null == expiresIn ? _self.expiresIn : expiresIn // ignore: cast_nullable_to_non_nullable
-as int,user: null == user ? _self.user : user // ignore: cast_nullable_to_non_nullable
-as User,
+accessToken: freezed == accessToken ? _self.accessToken : accessToken // ignore: cast_nullable_to_non_nullable
+as String?,refreshToken: freezed == refreshToken ? _self.refreshToken : refreshToken // ignore: cast_nullable_to_non_nullable
+as String?,expiresIn: freezed == expiresIn ? _self.expiresIn : expiresIn // ignore: cast_nullable_to_non_nullable
+as int?,user: freezed == user ? _self.user : user // ignore: cast_nullable_to_non_nullable
+as User?,requiresTwoFactor: freezed == requiresTwoFactor ? _self.requiresTwoFactor : requiresTwoFactor // ignore: cast_nullable_to_non_nullable
+as bool?,sessionToken: freezed == sessionToken ? _self.sessionToken : sessionToken // ignore: cast_nullable_to_non_nullable
+as String?,
   ));
 }
 /// Create a copy of LoginResponseData
 /// with the given fields replaced by the non-null parameter values.
 @override
 @pragma('vm:prefer-inline')
-$UserCopyWith<$Res> get user {
-  
-  return $UserCopyWith<$Res>(_self.user, (value) {
+$UserCopyWith<$Res>? get user {
+    if (_self.user == null) {
+    return null;
+  }
+
+  return $UserCopyWith<$Res>(_self.user!, (value) {
     return _then(_self.copyWith(user: value));
   });
 }
@@ -440,10 +445,10 @@ return $default(_that);case _:
 /// }
 /// ```
 
-@optionalTypeArgs TResult maybeWhen<TResult extends Object?>(TResult Function( String accessToken,  String refreshToken,  int expiresIn,  User user)?  $default,{required TResult orElse(),}) {final _that = this;
+@optionalTypeArgs TResult maybeWhen<TResult extends Object?>(TResult Function( String? accessToken,  String? refreshToken,  int? expiresIn,  User? user,  bool? requiresTwoFactor,  String? sessionToken)?  $default,{required TResult orElse(),}) {final _that = this;
 switch (_that) {
 case _LoginResponseData() when $default != null:
-return $default(_that.accessToken,_that.refreshToken,_that.expiresIn,_that.user);case _:
+return $default(_that.accessToken,_that.refreshToken,_that.expiresIn,_that.user,_that.requiresTwoFactor,_that.sessionToken);case _:
   return orElse();
 
 }
@@ -461,10 +466,10 @@ return $default(_that.accessToken,_that.refreshToken,_that.expiresIn,_that.user)
 /// }
 /// ```
 
-@optionalTypeArgs TResult when<TResult extends Object?>(TResult Function( String accessToken,  String refreshToken,  int expiresIn,  User user)  $default,) {final _that = this;
+@optionalTypeArgs TResult when<TResult extends Object?>(TResult Function( String? accessToken,  String? refreshToken,  int? expiresIn,  User? user,  bool? requiresTwoFactor,  String? sessionToken)  $default,) {final _that = this;
 switch (_that) {
 case _LoginResponseData():
-return $default(_that.accessToken,_that.refreshToken,_that.expiresIn,_that.user);}
+return $default(_that.accessToken,_that.refreshToken,_that.expiresIn,_that.user,_that.requiresTwoFactor,_that.sessionToken);}
 }
 /// A variant of `when` that fallback to returning `null`
 ///
@@ -478,10 +483,10 @@ return $default(_that.accessToken,_that.refreshToken,_that.expiresIn,_that.user)
 /// }
 /// ```
 
-@optionalTypeArgs TResult? whenOrNull<TResult extends Object?>(TResult? Function( String accessToken,  String refreshToken,  int expiresIn,  User user)?  $default,) {final _that = this;
+@optionalTypeArgs TResult? whenOrNull<TResult extends Object?>(TResult? Function( String? accessToken,  String? refreshToken,  int? expiresIn,  User? user,  bool? requiresTwoFactor,  String? sessionToken)?  $default,) {final _that = this;
 switch (_that) {
 case _LoginResponseData() when $default != null:
-return $default(_that.accessToken,_that.refreshToken,_that.expiresIn,_that.user);case _:
+return $default(_that.accessToken,_that.refreshToken,_that.expiresIn,_that.user,_that.requiresTwoFactor,_that.sessionToken);case _:
   return null;
 
 }
@@ -493,13 +498,15 @@ return $default(_that.accessToken,_that.refreshToken,_that.expiresIn,_that.user)
 @JsonSerializable()
 
 class _LoginResponseData implements LoginResponseData {
-  const _LoginResponseData({required this.accessToken, required this.refreshToken, required this.expiresIn, required this.user});
+  const _LoginResponseData({this.accessToken, this.refreshToken, this.expiresIn, this.user, this.requiresTwoFactor, this.sessionToken});
   factory _LoginResponseData.fromJson(Map<String, dynamic> json) => _$LoginResponseDataFromJson(json);
 
-@override final  String accessToken;
-@override final  String refreshToken;
-@override final  int expiresIn;
-@override final  User user;
+@override final  String? accessToken;
+@override final  String? refreshToken;
+@override final  int? expiresIn;
+@override final  User? user;
+@override final  bool? requiresTwoFactor;
+@override final  String? sessionToken;
 
 /// Create a copy of LoginResponseData
 /// with the given fields replaced by the non-null parameter values.
@@ -514,16 +521,16 @@ Map<String, dynamic> toJson() {
 
 @override
 bool operator ==(Object other) {
-  return identical(this, other) || (other.runtimeType == runtimeType&&other is _LoginResponseData&&(identical(other.accessToken, accessToken) || other.accessToken == accessToken)&&(identical(other.refreshToken, refreshToken) || other.refreshToken == refreshToken)&&(identical(other.expiresIn, expiresIn) || other.expiresIn == expiresIn)&&(identical(other.user, user) || other.user == user));
+  return identical(this, other) || (other.runtimeType == runtimeType&&other is _LoginResponseData&&(identical(other.accessToken, accessToken) || other.accessToken == accessToken)&&(identical(other.refreshToken, refreshToken) || other.refreshToken == refreshToken)&&(identical(other.expiresIn, expiresIn) || other.expiresIn == expiresIn)&&(identical(other.user, user) || other.user == user)&&(identical(other.requiresTwoFactor, requiresTwoFactor) || other.requiresTwoFactor == requiresTwoFactor)&&(identical(other.sessionToken, sessionToken) || other.sessionToken == sessionToken));
 }
 
 @JsonKey(includeFromJson: false, includeToJson: false)
 @override
-int get hashCode => Object.hash(runtimeType,accessToken,refreshToken,expiresIn,user);
+int get hashCode => Object.hash(runtimeType,accessToken,refreshToken,expiresIn,user,requiresTwoFactor,sessionToken);
 
 @override
 String toString() {
-  return 'LoginResponseData(accessToken: $accessToken, refreshToken: $refreshToken, expiresIn: $expiresIn, user: $user)';
+  return 'LoginResponseData(accessToken: $accessToken, refreshToken: $refreshToken, expiresIn: $expiresIn, user: $user, requiresTwoFactor: $requiresTwoFactor, sessionToken: $sessionToken)';
 }
 
 
@@ -534,11 +541,11 @@ abstract mixin class _$LoginResponseDataCopyWith<$Res> implements $LoginResponse
   factory _$LoginResponseDataCopyWith(_LoginResponseData value, $Res Function(_LoginResponseData) _then) = __$LoginResponseDataCopyWithImpl;
 @override @useResult
 $Res call({
- String accessToken, String refreshToken, int expiresIn, User user
+ String? accessToken, String? refreshToken, int? expiresIn, User? user, bool? requiresTwoFactor, String? sessionToken
 });
 
 
-@override $UserCopyWith<$Res> get user;
+@override $UserCopyWith<$Res>? get user;
 
 }
 /// @nodoc
@@ -551,13 +558,15 @@ class __$LoginResponseDataCopyWithImpl<$Res>
 
 /// Create a copy of LoginResponseData
 /// with the given fields replaced by the non-null parameter values.
-@override @pragma('vm:prefer-inline') $Res call({Object? accessToken = null,Object? refreshToken = null,Object? expiresIn = null,Object? user = null,}) {
+@override @pragma('vm:prefer-inline') $Res call({Object? accessToken = freezed,Object? refreshToken = freezed,Object? expiresIn = freezed,Object? user = freezed,Object? requiresTwoFactor = freezed,Object? sessionToken = freezed,}) {
   return _then(_LoginResponseData(
-accessToken: null == accessToken ? _self.accessToken : accessToken // ignore: cast_nullable_to_non_nullable
-as String,refreshToken: null == refreshToken ? _self.refreshToken : refreshToken // ignore: cast_nullable_to_non_nullable
-as String,expiresIn: null == expiresIn ? _self.expiresIn : expiresIn // ignore: cast_nullable_to_non_nullable
-as int,user: null == user ? _self.user : user // ignore: cast_nullable_to_non_nullable
-as User,
+accessToken: freezed == accessToken ? _self.accessToken : accessToken // ignore: cast_nullable_to_non_nullable
+as String?,refreshToken: freezed == refreshToken ? _self.refreshToken : refreshToken // ignore: cast_nullable_to_non_nullable
+as String?,expiresIn: freezed == expiresIn ? _self.expiresIn : expiresIn // ignore: cast_nullable_to_non_nullable
+as int?,user: freezed == user ? _self.user : user // ignore: cast_nullable_to_non_nullable
+as User?,requiresTwoFactor: freezed == requiresTwoFactor ? _self.requiresTwoFactor : requiresTwoFactor // ignore: cast_nullable_to_non_nullable
+as bool?,sessionToken: freezed == sessionToken ? _self.sessionToken : sessionToken // ignore: cast_nullable_to_non_nullable
+as String?,
   ));
 }
 
@@ -565,9 +574,12 @@ as User,
 /// with the given fields replaced by the non-null parameter values.
 @override
 @pragma('vm:prefer-inline')
-$UserCopyWith<$Res> get user {
-  
-  return $UserCopyWith<$Res>(_self.user, (value) {
+$UserCopyWith<$Res>? get user {
+    if (_self.user == null) {
+    return null;
+  }
+
+  return $UserCopyWith<$Res>(_self.user!, (value) {
     return _then(_self.copyWith(user: value));
   });
 }

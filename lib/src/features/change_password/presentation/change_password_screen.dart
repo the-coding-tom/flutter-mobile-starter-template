@@ -194,8 +194,8 @@ class _ChangePasswordScreenState extends ConsumerState<ChangePasswordScreen> {
                     style: ElevatedButton.styleFrom(
                       backgroundColor: _foregroundColor,
                       foregroundColor: _backgroundColor,
-                      disabledBackgroundColor: _foregroundColor.withOpacity(
-                        0.5,
+                      disabledBackgroundColor: _foregroundColor.withValues(
+                        alpha: 0.5,
                       ),
                       elevation: 0,
                       shape: RoundedRectangleBorder(
@@ -300,7 +300,7 @@ class _ChangePasswordScreenState extends ConsumerState<ChangePasswordScreen> {
     return Container(
       padding: const EdgeInsets.all(12),
       decoration: BoxDecoration(
-        color: const Color(0xFFEDEBE5).withOpacity(0.3),
+        color: const Color(0xFFEDEBE5).withValues(alpha: 0.3),
         borderRadius: BorderRadius.circular(8),
       ),
       child: Column(

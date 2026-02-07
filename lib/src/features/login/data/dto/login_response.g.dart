@@ -17,10 +17,14 @@ Map<String, dynamic> _$LoginResponseToJson(_LoginResponse instance) =>
 
 _LoginResponseData _$LoginResponseDataFromJson(Map<String, dynamic> json) =>
     _LoginResponseData(
-      accessToken: json['accessToken'] as String,
-      refreshToken: json['refreshToken'] as String,
-      expiresIn: (json['expiresIn'] as num).toInt(),
-      user: User.fromJson(json['user'] as Map<String, dynamic>),
+      accessToken: json['accessToken'] as String?,
+      refreshToken: json['refreshToken'] as String?,
+      expiresIn: (json['expiresIn'] as num?)?.toInt(),
+      user: json['user'] == null
+          ? null
+          : User.fromJson(json['user'] as Map<String, dynamic>),
+      requiresTwoFactor: json['requiresTwoFactor'] as bool?,
+      sessionToken: json['sessionToken'] as String?,
     );
 
 Map<String, dynamic> _$LoginResponseDataToJson(_LoginResponseData instance) =>
@@ -29,4 +33,6 @@ Map<String, dynamic> _$LoginResponseDataToJson(_LoginResponseData instance) =>
       'refreshToken': instance.refreshToken,
       'expiresIn': instance.expiresIn,
       'user': instance.user,
+      'requiresTwoFactor': instance.requiresTwoFactor,
+      'sessionToken': instance.sessionToken,
     };

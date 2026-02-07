@@ -143,8 +143,8 @@ class _ForgotPasswordScreenState extends ConsumerState<ForgotPasswordScreen> {
                       style: ElevatedButton.styleFrom(
                         backgroundColor: _foregroundColor,
                         foregroundColor: _backgroundColor,
-                        disabledBackgroundColor: _foregroundColor.withOpacity(
-                          0.5,
+                        disabledBackgroundColor: _foregroundColor.withValues(
+                          alpha: 0.5,
                         ),
                         elevation: 0,
                         shape: RoundedRectangleBorder(

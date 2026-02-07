@@ -10,13 +10,10 @@ import '../../features/reset_password/presentation/reset_password_screen.dart';
 import '../../features/home/presentation/home_screen.dart';
 import '../../features/change_password/presentation/change_password_screen.dart';
 
-import '../../features/splash/presentation/splash_screen.dart';
-
 part 'app_router.g.dart';
 
 /// Routes that don't require authentication.
 const publicRoutes = {
-  '/splash',
   '/login',
   '/register',
   '/forgot-password',
@@ -30,15 +27,10 @@ GoRouter goRouter(Ref ref) {
   final authRepository = ref.watch(authRepositoryProvider);
 
   return GoRouter(
-    initialLocation: '/splash',
+    initialLocation: '/',
     redirect: (context, state) {
       final isLoggedIn = authRepository.isLoggedIn;
       final isPublicRoute = publicRoutes.contains(state.matchedLocation);
-
-      // Always allow splash
-      if (state.matchedLocation == '/splash') {
-        return null;
-      }
 
       // Not logged in + accessing protected route -> redirect to login
       if (!isLoggedIn && !isPublicRoute) {
@@ -55,11 +47,6 @@ GoRouter goRouter(Ref ref) {
       return null;
     },
     routes: [
-      GoRoute(
-        path: '/splash',
-        name: 'splash',
-        builder: (context, state) => const SplashScreen(),
-      ),
       GoRoute(
         path: '/login',
         name: 'login',

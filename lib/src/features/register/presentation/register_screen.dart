@@ -155,8 +155,9 @@ class _RegisterScreenState extends ConsumerState<RegisterScreen> {
                       setState(() {
                         if (hasFocus) _showPasswordRequirements = true;
                         // Keep visible if not empty even if lost focus? Web behavior: blur && length==0 -> hide.
-                        if (!hasFocus && _passwordController.text.isEmpty)
+                        if (!hasFocus && _passwordController.text.isEmpty) {
                           _showPasswordRequirements = false;
+                        }
                       });
                     },
                     child: TextFormField(
@@ -192,7 +193,7 @@ class _RegisterScreenState extends ConsumerState<RegisterScreen> {
                       decoration: BoxDecoration(
                         color: const Color(
                           0xFFEDEBE5,
-                        ).withOpacity(0.3), // Secondary/30
+                        ).withValues(alpha: 0.3), // Secondary/30
                         borderRadius: BorderRadius.circular(8),
                       ),
                       child: Column(
@@ -291,8 +292,8 @@ class _RegisterScreenState extends ConsumerState<RegisterScreen> {
                       style: ElevatedButton.styleFrom(
                         backgroundColor: _foregroundColor,
                         foregroundColor: _backgroundColor,
-                        disabledBackgroundColor: _foregroundColor.withOpacity(
-                          0.5,
+                        disabledBackgroundColor: _foregroundColor.withValues(
+                          alpha: 0.5,
                         ),
                         elevation: 0,
                         shape: RoundedRectangleBorder(

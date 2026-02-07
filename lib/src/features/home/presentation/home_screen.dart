@@ -23,15 +23,23 @@ class _HomeScreenState extends ConsumerState<HomeScreen> {
   static const _borderColor = Color(0xFFDAD7D0);
   static const _cardColor = Color(0xFFFCFCF9);
   static const _successColor = Color(0xFF22C55E); // Green-500
-  static const _secondaryColor = Color(0xFFEDEBE5);
 
-  bool _mfaEnabled = false; // Mock state for now
   bool _isLoading = false;
+
+  @override
+  void initState() {
+    super.initState();
+    WidgetsBinding.instance.addPostFrameCallback((_) {
+      ref.read(authRepositoryProvider).getProfile();
+    });
+  }
 
   @override
   Widget build(BuildContext context) {
     final health = ref.watch(healthCheckProvider);
-    final user = ref.watch(authRepositoryProvider).currentUser;
+    final userAsync = ref.watch(currentUserProvider);
+    final user = userAsync.value;
+    final mfaEnabled = user?.mfaEnabled ?? user?.totpEnabled ?? false;
 
     return Scaffold(
       backgroundColor: _backgroundColor,
@@ -48,7 +56,7 @@ class _HomeScreenState extends ConsumerState<HomeScreen> {
                 height: 80,
                 width: 80,
                 decoration: BoxDecoration(
-                  color: _foregroundColor.withOpacity(0.1),
+                  color: _foregroundColor.withValues(alpha: 0.1),
                   shape: BoxShape.circle,
                 ),
                 alignment: Alignment.center,
@@ -119,7 +127,7 @@ class _HomeScreenState extends ConsumerState<HomeScreen> {
                           height: 40,
                           width: 40,
                           decoration: BoxDecoration(
-                            color: _foregroundColor.withOpacity(0.1),
+                            color: _foregroundColor.withValues(alpha: 0.1),
                             shape: BoxShape.circle,
                           ),
                           alignment: Alignment.center,
@@ -177,7 +185,7 @@ class _HomeScreenState extends ConsumerState<HomeScreen> {
                                 ),
                               ),
                               Text(
-                                _mfaEnabled
+                                mfaEnabled
                                     ? 'Enabled - verification required'
                                     : 'Use an app like Google Authenticator',
                                 style: GoogleFonts.inter(
@@ -189,7 +197,7 @@ class _HomeScreenState extends ConsumerState<HomeScreen> {
                           ),
                         ),
                         Switch(
-                          value: _mfaEnabled,
+                          value: mfaEnabled,
                           onChanged: (val) {
                             if (val) {
                               showDialog(
@@ -197,7 +205,7 @@ class _HomeScreenState extends ConsumerState<HomeScreen> {
                                 context: context,
                                 builder: (context) => MfaSetupDialog(
                                   onComplete: () {
-                                    setState(() => _mfaEnabled = true);
+                                    setState(() {});
                                   },
                                 ),
                               );
@@ -207,22 +215,22 @@ class _HomeScreenState extends ConsumerState<HomeScreen> {
                                 context: context,
                                 builder: (context) => MfaDisableDialog(
                                   onDisable: () {
-                                    setState(() => _mfaEnabled = false);
+                                    setState(() {});
                                   },
                                 ),
                               );
                             }
                           },
-                          activeColor: _foregroundColor,
+                          activeThumbColor: _foregroundColor,
                         ),
                       ],
                     ),
-                    if (_mfaEnabled) ...[
+                    if (mfaEnabled) ...[
                       const SizedBox(height: 12),
                       Container(
                         padding: const EdgeInsets.all(12),
                         decoration: BoxDecoration(
-                          color: _foregroundColor.withOpacity(0.05),
+                          color: _foregroundColor.withValues(alpha: 0.05),
                           borderRadius: BorderRadius.circular(8),
                         ),
                         child: Row(
@@ -259,7 +267,7 @@ class _HomeScreenState extends ConsumerState<HomeScreen> {
                       height: 40,
                       width: 40,
                       decoration: BoxDecoration(
-                        color: _foregroundColor.withOpacity(0.1),
+                        color: _foregroundColor.withValues(alpha: 0.1),
                         shape: BoxShape.circle,
                       ),
                       alignment: Alignment.center,

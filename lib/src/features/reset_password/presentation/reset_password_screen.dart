@@ -89,7 +89,7 @@ class _ResetPasswordScreenState extends ConsumerState<ResetPasswordScreen> {
                   height: 80,
                   width: 80,
                   decoration: BoxDecoration(
-                    color: _destructiveColor.withOpacity(0.1),
+                    color: _destructiveColor.withValues(alpha: 0.1),
                     shape: BoxShape.circle,
                   ),
                   alignment: Alignment.center,
@@ -272,7 +272,7 @@ class _ResetPasswordScreenState extends ConsumerState<ResetPasswordScreen> {
                       decoration: BoxDecoration(
                         color: const Color(
                           0xFFEDEBE5,
-                        ).withOpacity(0.3), // Secondary/30
+                        ).withValues(alpha: 0.3), // Secondary/30
                         borderRadius: BorderRadius.circular(8),
                       ),
                       child: Column(
@@ -331,8 +331,8 @@ class _ResetPasswordScreenState extends ConsumerState<ResetPasswordScreen> {
                       style: ElevatedButton.styleFrom(
                         backgroundColor: _foregroundColor,
                         foregroundColor: _backgroundColor,
-                        disabledBackgroundColor: _foregroundColor.withOpacity(
-                          0.5,
+                        disabledBackgroundColor: _foregroundColor.withValues(
+                          alpha: 0.5,
                         ),
                         elevation: 0,
                         shape: RoundedRectangleBorder(

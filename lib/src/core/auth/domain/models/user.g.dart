@@ -13,6 +13,12 @@ _User _$UserFromJson(Map<String, dynamic> json) => _User(
   photoUrl: json['photoUrl'] as String?,
   isEmailVerified: json['isEmailVerified'] as bool,
   status: json['status'] as String,
+  totpEnabled: json['totpEnabled'] as bool?,
+  mfaEnabled: json['mfaEnabled'] as bool?,
+  firstName: json['firstName'] as String?,
+  lastName: json['lastName'] as String?,
+  bio: json['bio'] as String?,
+  phone: json['phone'] as String?,
 );
 
 Map<String, dynamic> _$UserToJson(_User instance) => <String, dynamic>{
@@ -22,4 +28,10 @@ Map<String, dynamic> _$UserToJson(_User instance) => <String, dynamic>{
   'photoUrl': instance.photoUrl,
   'isEmailVerified': instance.isEmailVerified,
   'status': instance.status,
+  'totpEnabled': instance.totpEnabled,
+  'mfaEnabled': instance.mfaEnabled,
+  'firstName': instance.firstName,
+  'lastName': instance.lastName,
+  'bio': instance.bio,
+  'phone': instance.phone,
 };

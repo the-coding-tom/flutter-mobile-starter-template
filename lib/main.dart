@@ -1,5 +1,6 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
+import 'package:flutter_svg/flutter_svg.dart';
 import 'package:riverpod_annotation/riverpod_annotation.dart';
 import 'src/core/auth/data/repositories/auth_repository.dart';
 import 'src/core/routing/app_router.dart';
@@ -23,15 +24,20 @@ class MyApp extends ConsumerWidget {
     final initialization = ref.watch(appInitializationProvider);
 
     return initialization.when(
-      loading: () => const MaterialApp(
+      loading: () => MaterialApp(
         home: Scaffold(
-          body: Center(child: CircularProgressIndicator()),
+          backgroundColor: const Color(0xFFF6F5F1),
+          body: Center(
+            child: SvgPicture.asset(
+              'assets/images/logo.svg',
+              width: 80,
+              height: 80,
+            ),
+          ),
         ),
       ),
       error: (error, stack) => MaterialApp(
-        home: Scaffold(
-          body: Center(child: Text('Error: $error')),
-        ),
+        home: Scaffold(body: Center(child: Text('Error: $error'))),
       ),
       data: (_) {
         final goRouter = ref.watch(goRouterProvider);

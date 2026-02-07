@@ -1,6 +1,7 @@
 import 'package:dio/dio.dart';
 import 'package:riverpod_annotation/riverpod_annotation.dart';
 import '../../../../core/auth/data/repositories/auth_repository.dart';
+import '../../../../core/auth/data/services/auth_service.dart';
 import '../../../../core/auth/domain/models/user.dart';
 import '../../../../core/error/app_exceptions.dart';
 import '../../../../core/error/error_response.dart';
@@ -8,6 +9,7 @@ import '../../../../core/types/result.dart';
 
 import '../dto/login_request.dart';
 import '../services/login_service.dart';
+import '../../domain/models/login_result.dart';
 
 part 'login_repository.g.dart';
 
@@ -15,6 +17,7 @@ part 'login_repository.g.dart';
 LoginRepository loginRepository(Ref ref) {
   return LoginRepository(
     ref.watch(loginServiceProvider),
+    ref.watch(authServiceProvider),
     ref.watch(authRepositoryProvider),
   );
 }
@@ -23,16 +26,60 @@ LoginRepository loginRepository(Ref ref) {
 /// Delegates session management to AuthRepository.
 class LoginRepository {
   final LoginService _loginService;
+  final AuthService _authService;
   final AuthRepository _authRepository;
 
-  LoginRepository(this._loginService, this._authRepository);
+  LoginRepository(this._loginService, this._authService, this._authRepository);
 
-  Future<Result<User>> login(String email, String password) async {
+  Future<Result<LoginResult>> login(
+    String email,
+    String password, {
+    bool rememberMe = false,
+  }) async {
     try {
-      final request = LoginRequest(email: email, password: password);
+      final request = LoginRequest(
+        email: email,
+        password: password,
+        rememberMe: rememberMe,
+      );
       final response = await _loginService.login(request);
 
+      if (response.data.requiresTwoFactor == true) {
+        return Result.ok(
+          LoginResult.mfaRequired(
+            sessionToken: response.data.sessionToken!,
+            rememberMe: rememberMe,
+          ),
+        );
+      }
+
       // Delegate session storage to AuthRepository
+      await _authRepository.setSession(
+        user: response.data.user!,
+        accessToken: response.data.accessToken!,
+        refreshToken: response.data.refreshToken!,
+      );
+
+      return Result.ok(LoginResult.success(response.data.user!));
+    } on DioException catch (e) {
+      return Result.error(_mapDioException(e));
+    } catch (e) {
+      return Result.error(UnknownException(e.toString()));
+    }
+  }
+
+  Future<Result<User>> challengeMfa({
+    required String sessionToken,
+    required String code,
+    required bool rememberMe,
+  }) async {
+    try {
+      final response = await _authService.challengeMfa(
+        sessionToken,
+        code,
+        rememberMe,
+      );
+
       await _authRepository.setSession(
         user: response.data.user,
         accessToken: response.data.accessToken,

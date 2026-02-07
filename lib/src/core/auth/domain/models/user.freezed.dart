@@ -15,7 +15,7 @@ T _$identity<T>(T value) => value;
 /// @nodoc
 mixin _$User {
 
- int get id; String get email; String get name; String? get photoUrl; bool get isEmailVerified; String get status;
+ int get id; String get email; String get name; String? get photoUrl; bool get isEmailVerified; String get status; bool? get totpEnabled; bool? get mfaEnabled; String? get firstName; String? get lastName; String? get bio; String? get phone;
 /// Create a copy of User
 /// with the given fields replaced by the non-null parameter values.
 @JsonKey(includeFromJson: false, includeToJson: false)
@@ -28,16 +28,16 @@ $UserCopyWith<User> get copyWith => _$UserCopyWithImpl<User>(this as User, _$ide
 
 @override
 bool operator ==(Object other) {
-  return identical(this, other) || (other.runtimeType == runtimeType&&other is User&&(identical(other.id, id) || other.id == id)&&(identical(other.email, email) || other.email == email)&&(identical(other.name, name) || other.name == name)&&(identical(other.photoUrl, photoUrl) || other.photoUrl == photoUrl)&&(identical(other.isEmailVerified, isEmailVerified) || other.isEmailVerified == isEmailVerified)&&(identical(other.status, status) || other.status == status));
+  return identical(this, other) || (other.runtimeType == runtimeType&&other is User&&(identical(other.id, id) || other.id == id)&&(identical(other.email, email) || other.email == email)&&(identical(other.name, name) || other.name == name)&&(identical(other.photoUrl, photoUrl) || other.photoUrl == photoUrl)&&(identical(other.isEmailVerified, isEmailVerified) || other.isEmailVerified == isEmailVerified)&&(identical(other.status, status) || other.status == status)&&(identical(other.totpEnabled, totpEnabled) || other.totpEnabled == totpEnabled)&&(identical(other.mfaEnabled, mfaEnabled) || other.mfaEnabled == mfaEnabled)&&(identical(other.firstName, firstName) || other.firstName == firstName)&&(identical(other.lastName, lastName) || other.lastName == lastName)&&(identical(other.bio, bio) || other.bio == bio)&&(identical(other.phone, phone) || other.phone == phone));
 }
 
 @JsonKey(includeFromJson: false, includeToJson: false)
 @override
-int get hashCode => Object.hash(runtimeType,id,email,name,photoUrl,isEmailVerified,status);
+int get hashCode => Object.hash(runtimeType,id,email,name,photoUrl,isEmailVerified,status,totpEnabled,mfaEnabled,firstName,lastName,bio,phone);
 
 @override
 String toString() {
-  return 'User(id: $id, email: $email, name: $name, photoUrl: $photoUrl, isEmailVerified: $isEmailVerified, status: $status)';
+  return 'User(id: $id, email: $email, name: $name, photoUrl: $photoUrl, isEmailVerified: $isEmailVerified, status: $status, totpEnabled: $totpEnabled, mfaEnabled: $mfaEnabled, firstName: $firstName, lastName: $lastName, bio: $bio, phone: $phone)';
 }
 
 
@@ -48,7 +48,7 @@ abstract mixin class $UserCopyWith<$Res>  {
   factory $UserCopyWith(User value, $Res Function(User) _then) = _$UserCopyWithImpl;
 @useResult
 $Res call({
- int id, String email, String name, String? photoUrl, bool isEmailVerified, String status
+ int id, String email, String name, String? photoUrl, bool isEmailVerified, String status, bool? totpEnabled, bool? mfaEnabled, String? firstName, String? lastName, String? bio, String? phone
 });
 
 
@@ -65,7 +65,7 @@ class _$UserCopyWithImpl<$Res>
 
 /// Create a copy of User
 /// with the given fields replaced by the non-null parameter values.
-@pragma('vm:prefer-inline') @override $Res call({Object? id = null,Object? email = null,Object? name = null,Object? photoUrl = freezed,Object? isEmailVerified = null,Object? status = null,}) {
+@pragma('vm:prefer-inline') @override $Res call({Object? id = null,Object? email = null,Object? name = null,Object? photoUrl = freezed,Object? isEmailVerified = null,Object? status = null,Object? totpEnabled = freezed,Object? mfaEnabled = freezed,Object? firstName = freezed,Object? lastName = freezed,Object? bio = freezed,Object? phone = freezed,}) {
   return _then(_self.copyWith(
 id: null == id ? _self.id : id // ignore: cast_nullable_to_non_nullable
 as int,email: null == email ? _self.email : email // ignore: cast_nullable_to_non_nullable
@@ -73,7 +73,13 @@ as String,name: null == name ? _self.name : name // ignore: cast_nullable_to_non
 as String,photoUrl: freezed == photoUrl ? _self.photoUrl : photoUrl // ignore: cast_nullable_to_non_nullable
 as String?,isEmailVerified: null == isEmailVerified ? _self.isEmailVerified : isEmailVerified // ignore: cast_nullable_to_non_nullable
 as bool,status: null == status ? _self.status : status // ignore: cast_nullable_to_non_nullable
-as String,
+as String,totpEnabled: freezed == totpEnabled ? _self.totpEnabled : totpEnabled // ignore: cast_nullable_to_non_nullable
+as bool?,mfaEnabled: freezed == mfaEnabled ? _self.mfaEnabled : mfaEnabled // ignore: cast_nullable_to_non_nullable
+as bool?,firstName: freezed == firstName ? _self.firstName : firstName // ignore: cast_nullable_to_non_nullable
+as String?,lastName: freezed == lastName ? _self.lastName : lastName // ignore: cast_nullable_to_non_nullable
+as String?,bio: freezed == bio ? _self.bio : bio // ignore: cast_nullable_to_non_nullable
+as String?,phone: freezed == phone ? _self.phone : phone // ignore: cast_nullable_to_non_nullable
+as String?,
   ));
 }
 
@@ -155,10 +161,10 @@ return $default(_that);case _:
 /// }
 /// ```
 
-@optionalTypeArgs TResult maybeWhen<TResult extends Object?>(TResult Function( int id,  String email,  String name,  String? photoUrl,  bool isEmailVerified,  String status)?  $default,{required TResult orElse(),}) {final _that = this;
+@optionalTypeArgs TResult maybeWhen<TResult extends Object?>(TResult Function( int id,  String email,  String name,  String? photoUrl,  bool isEmailVerified,  String status,  bool? totpEnabled,  bool? mfaEnabled,  String? firstName,  String? lastName,  String? bio,  String? phone)?  $default,{required TResult orElse(),}) {final _that = this;
 switch (_that) {
 case _User() when $default != null:
-return $default(_that.id,_that.email,_that.name,_that.photoUrl,_that.isEmailVerified,_that.status);case _:
+return $default(_that.id,_that.email,_that.name,_that.photoUrl,_that.isEmailVerified,_that.status,_that.totpEnabled,_that.mfaEnabled,_that.firstName,_that.lastName,_that.bio,_that.phone);case _:
   return orElse();
 
 }
@@ -176,10 +182,10 @@ return $default(_that.id,_that.email,_that.name,_that.photoUrl,_that.isEmailVeri
 /// }
 /// ```
 
-@optionalTypeArgs TResult when<TResult extends Object?>(TResult Function( int id,  String email,  String name,  String? photoUrl,  bool isEmailVerified,  String status)  $default,) {final _that = this;
+@optionalTypeArgs TResult when<TResult extends Object?>(TResult Function( int id,  String email,  String name,  String? photoUrl,  bool isEmailVerified,  String status,  bool? totpEnabled,  bool? mfaEnabled,  String? firstName,  String? lastName,  String? bio,  String? phone)  $default,) {final _that = this;
 switch (_that) {
 case _User():
-return $default(_that.id,_that.email,_that.name,_that.photoUrl,_that.isEmailVerified,_that.status);}
+return $default(_that.id,_that.email,_that.name,_that.photoUrl,_that.isEmailVerified,_that.status,_that.totpEnabled,_that.mfaEnabled,_that.firstName,_that.lastName,_that.bio,_that.phone);}
 }
 /// A variant of `when` that fallback to returning `null`
 ///
@@ -193,10 +199,10 @@ return $default(_that.id,_that.email,_that.name,_that.photoUrl,_that.isEmailVeri
 /// }
 /// ```
 
-@optionalTypeArgs TResult? whenOrNull<TResult extends Object?>(TResult? Function( int id,  String email,  String name,  String? photoUrl,  bool isEmailVerified,  String status)?  $default,) {final _that = this;
+@optionalTypeArgs TResult? whenOrNull<TResult extends Object?>(TResult? Function( int id,  String email,  String name,  String? photoUrl,  bool isEmailVerified,  String status,  bool? totpEnabled,  bool? mfaEnabled,  String? firstName,  String? lastName,  String? bio,  String? phone)?  $default,) {final _that = this;
 switch (_that) {
 case _User() when $default != null:
-return $default(_that.id,_that.email,_that.name,_that.photoUrl,_that.isEmailVerified,_that.status);case _:
+return $default(_that.id,_that.email,_that.name,_that.photoUrl,_that.isEmailVerified,_that.status,_that.totpEnabled,_that.mfaEnabled,_that.firstName,_that.lastName,_that.bio,_that.phone);case _:
   return null;
 
 }
@@ -208,7 +214,7 @@ return $default(_that.id,_that.email,_that.name,_that.photoUrl,_that.isEmailVeri
 @JsonSerializable()
 
 class _User implements User {
-  const _User({required this.id, required this.email, required this.name, this.photoUrl, required this.isEmailVerified, required this.status});
+  const _User({required this.id, required this.email, required this.name, this.photoUrl, required this.isEmailVerified, required this.status, this.totpEnabled, this.mfaEnabled, this.firstName, this.lastName, this.bio, this.phone});
   factory _User.fromJson(Map<String, dynamic> json) => _$UserFromJson(json);
 
 @override final  int id;
@@ -217,6 +223,12 @@ class _User implements User {
 @override final  String? photoUrl;
 @override final  bool isEmailVerified;
 @override final  String status;
+@override final  bool? totpEnabled;
+@override final  bool? mfaEnabled;
+@override final  String? firstName;
+@override final  String? lastName;
+@override final  String? bio;
+@override final  String? phone;
 
 /// Create a copy of User
 /// with the given fields replaced by the non-null parameter values.
@@ -231,16 +243,16 @@ Map<String, dynamic> toJson() {
 
 @override
 bool operator ==(Object other) {
-  return identical(this, other) || (other.runtimeType == runtimeType&&other is _User&&(identical(other.id, id) || other.id == id)&&(identical(other.email, email) || other.email == email)&&(identical(other.name, name) || other.name == name)&&(identical(other.photoUrl, photoUrl) || other.photoUrl == photoUrl)&&(identical(other.isEmailVerified, isEmailVerified) || other.isEmailVerified == isEmailVerified)&&(identical(other.status, status) || other.status == status));
+  return identical(this, other) || (other.runtimeType == runtimeType&&other is _User&&(identical(other.id, id) || other.id == id)&&(identical(other.email, email) || other.email == email)&&(identical(other.name, name) || other.name == name)&&(identical(other.photoUrl, photoUrl) || other.photoUrl == photoUrl)&&(identical(other.isEmailVerified, isEmailVerified) || other.isEmailVerified == isEmailVerified)&&(identical(other.status, status) || other.status == status)&&(identical(other.totpEnabled, totpEnabled) || other.totpEnabled == totpEnabled)&&(identical(other.mfaEnabled, mfaEnabled) || other.mfaEnabled == mfaEnabled)&&(identical(other.firstName, firstName) || other.firstName == firstName)&&(identical(other.lastName, lastName) || other.lastName == lastName)&&(identical(other.bio, bio) || other.bio == bio)&&(identical(other.phone, phone) || other.phone == phone));
 }
 
 @JsonKey(includeFromJson: false, includeToJson: false)
 @override
-int get hashCode => Object.hash(runtimeType,id,email,name,photoUrl,isEmailVerified,status);
+int get hashCode => Object.hash(runtimeType,id,email,name,photoUrl,isEmailVerified,status,totpEnabled,mfaEnabled,firstName,lastName,bio,phone);
 
 @override
 String toString() {
-  return 'User(id: $id, email: $email, name: $name, photoUrl: $photoUrl, isEmailVerified: $isEmailVerified, status: $status)';
+  return 'User(id: $id, email: $email, name: $name, photoUrl: $photoUrl, isEmailVerified: $isEmailVerified, status: $status, totpEnabled: $totpEnabled, mfaEnabled: $mfaEnabled, firstName: $firstName, lastName: $lastName, bio: $bio, phone: $phone)';
 }
 
 
@@ -251,7 +263,7 @@ abstract mixin class _$UserCopyWith<$Res> implements $UserCopyWith<$Res> {
   factory _$UserCopyWith(_User value, $Res Function(_User) _then) = __$UserCopyWithImpl;
 @override @useResult
 $Res call({
- int id, String email, String name, String? photoUrl, bool isEmailVerified, String status
+ int id, String email, String name, String? photoUrl, bool isEmailVerified, String status, bool? totpEnabled, bool? mfaEnabled, String? firstName, String? lastName, String? bio, String? phone
 });
 
 
@@ -268,7 +280,7 @@ class __$UserCopyWithImpl<$Res>
 
 /// Create a copy of User
 /// with the given fields replaced by the non-null parameter values.
-@override @pragma('vm:prefer-inline') $Res call({Object? id = null,Object? email = null,Object? name = null,Object? photoUrl = freezed,Object? isEmailVerified = null,Object? status = null,}) {
+@override @pragma('vm:prefer-inline') $Res call({Object? id = null,Object? email = null,Object? name = null,Object? photoUrl = freezed,Object? isEmailVerified = null,Object? status = null,Object? totpEnabled = freezed,Object? mfaEnabled = freezed,Object? firstName = freezed,Object? lastName = freezed,Object? bio = freezed,Object? phone = freezed,}) {
   return _then(_User(
 id: null == id ? _self.id : id // ignore: cast_nullable_to_non_nullable
 as int,email: null == email ? _self.email : email // ignore: cast_nullable_to_non_nullable
@@ -276,7 +288,13 @@ as String,name: null == name ? _self.name : name // ignore: cast_nullable_to_non
 as String,photoUrl: freezed == photoUrl ? _self.photoUrl : photoUrl // ignore: cast_nullable_to_non_nullable
 as String?,isEmailVerified: null == isEmailVerified ? _self.isEmailVerified : isEmailVerified // ignore: cast_nullable_to_non_nullable
 as bool,status: null == status ? _self.status : status // ignore: cast_nullable_to_non_nullable
-as String,
+as String,totpEnabled: freezed == totpEnabled ? _self.totpEnabled : totpEnabled // ignore: cast_nullable_to_non_nullable
+as bool?,mfaEnabled: freezed == mfaEnabled ? _self.mfaEnabled : mfaEnabled // ignore: cast_nullable_to_non_nullable
+as bool?,firstName: freezed == firstName ? _self.firstName : firstName // ignore: cast_nullable_to_non_nullable
+as String?,lastName: freezed == lastName ? _self.lastName : lastName // ignore: cast_nullable_to_non_nullable
+as String?,bio: freezed == bio ? _self.bio : bio // ignore: cast_nullable_to_non_nullable
+as String?,phone: freezed == phone ? _self.phone : phone // ignore: cast_nullable_to_non_nullable
+as String?,
   ));
 }
 
