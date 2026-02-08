@@ -67,6 +67,22 @@ class AuthService {
     return AuthResponse.fromJson(response.data);
   }
 
+  Future<AuthResponse> consumeBackupCode(
+    String sessionToken,
+    String code,
+    bool rememberMe,
+  ) async {
+    final response = await _dio.post(
+      '/api/v1/auth/mfa/backup-codes/consume',
+      data: {
+        'sessionToken': sessionToken,
+        'code': code,
+        'rememberMe': rememberMe,
+      },
+    );
+    return AuthResponse.fromJson(response.data);
+  }
+
   Future<User> getProfile() async {
     final response = await _dio.get('/api/v1/profile');
     return User.fromJson(response.data['data']);
@@ -87,11 +103,20 @@ class AuthService {
   /// Exchanges OAuth code for tokens. Provider is 'google' or 'github'.
   /// Returns the raw data object: either { accessToken, refreshToken, expiresIn, user }
   /// or { requiresTwoFactor: true, sessionToken } when MFA is enabled.
-  Future<Map<String, dynamic>> postOAuthCallback(String provider, {required String code, String? state}) async {
-    final path = provider == 'google' ? '/api/v1/auth/google/callback' : '/api/v1/auth/github/callback';
+  Future<Map<String, dynamic>> postOAuthCallback(
+    String provider, {
+    required String code,
+    String? state,
+  }) async {
+    final path = provider == 'google'
+        ? '/api/v1/auth/google/callback'
+        : '/api/v1/auth/github/callback';
     final response = await _dio.post(
       path,
-      data: {'code': code, ...?state != null ? {'state': state} : null},
+      data: {
+        'code': code,
+        ...?state != null ? {'state': state} : null,
+      },
     );
     return response.data['data'] as Map<String, dynamic>;
   }

@@ -83,7 +83,11 @@ class LoginRepository {
         refreshToken: data['refreshToken'] as String,
       );
 
-      return Result.ok(LoginResult.success(User.fromJson(data['user'] as Map<String, dynamic>)));
+      return Result.ok(
+        LoginResult.success(
+          User.fromJson(data['user'] as Map<String, dynamic>),
+        ),
+      );
     } on DioException catch (e) {
       return Result.error(_mapDioException(e));
     } catch (e) {
@@ -135,6 +139,32 @@ class LoginRepository {
   }) async {
     try {
       final response = await _authService.challengeMfa(
+        sessionToken,
+        code,
+        rememberMe,
+      );
+
+      await _authRepository.setSession(
+        user: response.data.user,
+        accessToken: response.data.accessToken,
+        refreshToken: response.data.refreshToken,
+      );
+
+      return Result.ok(response.data.user);
+    } on DioException catch (e) {
+      return Result.error(_mapDioException(e));
+    } catch (e) {
+      return Result.error(UnknownException(e.toString()));
+    }
+  }
+
+  Future<Result<User>> consumeBackupCode({
+    required String sessionToken,
+    required String code,
+    required bool rememberMe,
+  }) async {
+    try {
+      final response = await _authService.consumeBackupCode(
         sessionToken,
         code,
         rememberMe,

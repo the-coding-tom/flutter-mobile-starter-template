@@ -78,6 +78,37 @@ class LoginController extends _$LoginController {
     }
   }
 
+  Future<void> consumeBackupCode(
+    String sessionToken,
+    String code,
+    bool rememberMe,
+  ) async {
+    state = state.copyWith(
+      currentLoadingMethod: LoginMethod.backupCode,
+      loginStatus: const AsyncValue.loading(),
+    );
+
+    final repository = ref.read(loginRepositoryProvider);
+    final result = await repository.consumeBackupCode(
+      sessionToken: sessionToken,
+      code: code,
+      rememberMe: rememberMe,
+    );
+
+    switch (result) {
+      case Ok(value: final user):
+        state = state.copyWith(
+          currentLoadingMethod: null,
+          loginStatus: AsyncValue.data(LoginResult.success(user)),
+        );
+      case Failure(error: final error):
+        state = state.copyWith(
+          currentLoadingMethod: null,
+          loginStatus: AsyncValue.error(error, StackTrace.current),
+        );
+    }
+  }
+
   /// OAuth login with Google or GitHub.
   Future<void> loginWithOAuth(LoginMethod provider) async {
     state = state.copyWith(
@@ -106,7 +137,7 @@ class LoginController extends _$LoginController {
   }
 }
 
-enum LoginMethod { email, google, github, mfa }
+enum LoginMethod { email, google, github, mfa, backupCode }
 
 class LoginState {
   final LoginMethod? currentLoadingMethod;
