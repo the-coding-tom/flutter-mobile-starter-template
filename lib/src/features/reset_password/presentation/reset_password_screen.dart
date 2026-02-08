@@ -3,6 +3,8 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
 import 'package:google_fonts/google_fonts.dart';
 
+import '../data/repositories/reset_password_repository.dart';
+
 class ResetPasswordScreen extends ConsumerStatefulWidget {
   final String? token;
 
@@ -51,16 +53,34 @@ class _ResetPasswordScreenState extends ConsumerState<ResetPasswordScreen> {
       return;
     }
 
+    final token = widget.token;
+    if (token == null || token.isEmpty) return;
+
     setState(() => _isLoading = true);
 
-    // Simulate API call using widget.token
-    await Future.delayed(const Duration(seconds: 2));
+    final repo = ref.read(resetPasswordRepositoryProvider);
+    final result = await repo.confirmResetPassword(
+      token: token,
+      newPassword: _passwordController.text,
+    );
 
     if (mounted) {
       setState(() => _isLoading = false);
-      context.go('/login');
-      ScaffoldMessenger.of(context).showSnackBar(
-        const SnackBar(content: Text('Password reset successfully')),
+      result.fold(
+        onOk: (_) {
+          context.go('/login');
+          ScaffoldMessenger.of(context).showSnackBar(
+            const SnackBar(content: Text('Password reset successfully')),
+          );
+        },
+        onFailure: (e) {
+          ScaffoldMessenger.of(context).showSnackBar(
+            SnackBar(
+              content: Text(e.toString()),
+              backgroundColor: Colors.red,
+            ),
+          );
+        },
       );
     }
   }

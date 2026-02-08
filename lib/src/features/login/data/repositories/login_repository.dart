@@ -1,11 +1,13 @@
 import 'package:dio/dio.dart';
+import 'package:flutter_web_auth_2/flutter_web_auth_2.dart';
 import 'package:riverpod_annotation/riverpod_annotation.dart';
 import '../../../../core/auth/data/repositories/auth_repository.dart';
 import '../../../../core/auth/data/services/auth_service.dart';
-import '../../../../core/auth/domain/models/user.dart';
+import '../../../../core/config/app_config.dart';
 import '../../../../core/error/app_exceptions.dart';
 import '../../../../core/error/error_response.dart';
 import '../../../../core/types/result.dart';
+import '../../../../core/auth/domain/models/user.dart';
 
 import '../dto/login_request.dart';
 import '../services/login_service.dart';
@@ -30,6 +32,64 @@ class LoginRepository {
   final AuthRepository _authRepository;
 
   LoginRepository(this._loginService, this._authService, this._authRepository);
+
+  /// OAuth login with Google or GitHub. Opens browser, captures callback, exchanges code.
+  Future<Result<LoginResult>> loginWithOAuth(String provider) async {
+    try {
+      final oauthUrl = provider == 'google'
+          ? await _authService.getGoogleOAuthUrl()
+          : await _authService.getGitHubOAuthUrl();
+
+      final config = AppConfig.current;
+      final callbackUri = Uri.parse(config.oauthCallbackUrl);
+
+      final result = await FlutterWebAuth2.authenticate(
+        url: oauthUrl,
+        callbackUrlScheme: 'https',
+        options: FlutterWebAuth2Options(
+          httpsHost: callbackUri.host,
+          httpsPath: callbackUri.path,
+        ),
+      );
+
+      final callbackUrl = Uri.parse(result);
+      final code = callbackUrl.queryParameters['code'];
+      final state = callbackUrl.queryParameters['state'];
+
+      if (code == null || code.isEmpty) {
+        return const Result.error(
+          ApiException('OAuth failed: no authorization code received'),
+        );
+      }
+
+      final data = await _authService.postOAuthCallback(
+        provider,
+        code: code,
+        state: state,
+      );
+
+      if (data['requiresTwoFactor'] == true) {
+        return Result.ok(
+          LoginResult.mfaRequired(
+            sessionToken: data['sessionToken'] as String,
+            rememberMe: true,
+          ),
+        );
+      }
+
+      await _authRepository.setSession(
+        user: User.fromJson(data['user'] as Map<String, dynamic>),
+        accessToken: data['accessToken'] as String,
+        refreshToken: data['refreshToken'] as String,
+      );
+
+      return Result.ok(LoginResult.success(User.fromJson(data['user'] as Map<String, dynamic>)));
+    } on DioException catch (e) {
+      return Result.error(_mapDioException(e));
+    } catch (e) {
+      return Result.error(UnknownException(e.toString()));
+    }
+  }
 
   Future<Result<LoginResult>> login(
     String email,

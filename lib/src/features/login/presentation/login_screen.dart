@@ -64,6 +64,7 @@ class _LoginScreenState extends ConsumerState<LoginScreen> {
 
   @override
   Widget build(BuildContext context) {
+    // Watch the new LoginState
     final loginState = ref.watch(loginControllerProvider);
 
     ref.listen(loginControllerProvider, (previous, next) {
@@ -250,7 +251,7 @@ class _LoginScreenState extends ConsumerState<LoginScreen> {
                         ),
                         padding: EdgeInsets.zero,
                       ),
-                      child: loginState.isLoading
+                      child: loginState.isLoadingMethod(LoginMethod.email)
                           ? const SizedBox(
                               height: 20,
                               width: 20,
@@ -307,16 +308,15 @@ class _LoginScreenState extends ConsumerState<LoginScreen> {
                         child: _SocialButton(
                           icon: FontAwesomeIcons.google,
                           label: 'Google',
-                          onPressed: () {
-                            // TODO: Implement Google Login
-                          },
-                          // Pass colors explicitly if needed, but _SocialButton is simplified here to use constants defined in its build or passed down?
-                          // The class _SocialButton is defined below, it needs to access these private static consts?
-                          // No, they are private to _LoginScreenState.
-                          // I need to update _SocialButton to accept these colors or make them public/passed.
-                          // Actually, I can just update _SocialButton below to use the same logic or pass them.
-                          // Since I'm replacing the whole block including _SocialButton, I will update _SocialButton implementation in this replacement chunk to hardcode the new colors or I should move the constants to the top level or share them.
-                          // For simplicity in this replacement, I will update _SocialButton to use the correct colors directly.
+                          isLoading: loginState.isLoadingMethod(
+                            LoginMethod.google,
+                          ),
+                          // Disable if ANY loading assumes single concurrent request
+                          onPressed: loginState.isLoading
+                              ? null
+                              : () => ref
+                                    .read(loginControllerProvider.notifier)
+                                    .loginWithOAuth(LoginMethod.google),
                         ),
                       ),
                       const SizedBox(width: 16),
@@ -324,9 +324,15 @@ class _LoginScreenState extends ConsumerState<LoginScreen> {
                         child: _SocialButton(
                           icon: FontAwesomeIcons.github,
                           label: 'GitHub',
-                          onPressed: () {
-                            // TODO: Implement GitHub Login
-                          },
+                          isLoading: loginState.isLoadingMethod(
+                            LoginMethod.github,
+                          ),
+                          // Disable if ANY loading assumes single concurrent request
+                          onPressed: loginState.isLoading
+                              ? null
+                              : () => ref
+                                    .read(loginControllerProvider.notifier)
+                                    .loginWithOAuth(LoginMethod.github),
                         ),
                       ),
                     ],
@@ -417,11 +423,13 @@ class _LoginScreenState extends ConsumerState<LoginScreen> {
 class _SocialButton extends StatelessWidget {
   final IconData icon;
   final String label;
-  final VoidCallback onPressed;
+  final bool isLoading;
+  final VoidCallback? onPressed; // Changed to nullable
 
   const _SocialButton({
     required this.icon,
     required this.label,
+    this.isLoading = false,
     required this.onPressed,
   });
 
@@ -430,31 +438,36 @@ class _SocialButton extends StatelessWidget {
     return SizedBox(
       height: 48,
       child: OutlinedButton(
-        onPressed: onPressed,
+        onPressed: isLoading ? null : onPressed,
         style: OutlinedButton.styleFrom(
-          side: const BorderSide(color: Color(0xFFDAD7D0)), // Matches --border
+          side: const BorderSide(color: Color(0xFFDAD7D0)),
           shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(8)),
           padding: EdgeInsets.zero,
         ),
-        child: Row(
-          mainAxisAlignment: MainAxisAlignment.center,
-          children: [
-            Icon(
-              icon,
-              size: 20,
-              color: const Color(0xFF1E1311),
-            ), // Warm foreground match
-            const SizedBox(width: 12),
-            Text(
-              label,
-              style: GoogleFonts.inter(
-                fontSize: 16,
-                fontWeight: FontWeight.w500,
-                color: const Color(0xFF1E1311), // Warm foreground match
+        child: isLoading
+            ? const SizedBox(
+                height: 20,
+                width: 20,
+                child: CircularProgressIndicator(
+                  strokeWidth: 2,
+                  valueColor: AlwaysStoppedAnimation<Color>(Color(0xFF1E1311)),
+                ),
+              )
+            : Row(
+                mainAxisAlignment: MainAxisAlignment.center,
+                children: [
+                  Icon(icon, size: 20, color: const Color(0xFF1E1311)),
+                  const SizedBox(width: 12),
+                  Text(
+                    label,
+                    style: GoogleFonts.inter(
+                      fontSize: 16,
+                      fontWeight: FontWeight.w500,
+                      color: const Color(0xFF1E1311),
+                    ),
+                  ),
+                ],
               ),
-            ),
-          ],
-        ),
       ),
     );
   }
@@ -476,7 +489,7 @@ class _MfaChallengeDialog extends ConsumerStatefulWidget {
 
 class _MfaChallengeDialogState extends ConsumerState<_MfaChallengeDialog> {
   final _codeController = TextEditingController();
-  final _formKey = GlobalKey<FormState>(); // Added form key
+  final _formKey = GlobalKey<FormState>();
 
   @override
   void dispose() {
@@ -485,10 +498,8 @@ class _MfaChallengeDialogState extends ConsumerState<_MfaChallengeDialog> {
   }
 
   Future<void> _handleVerify() async {
-    // Basic validation
     if (_codeController.text.length != 6) return;
 
-    // Use specific method to call controller
     await ref
         .read(loginControllerProvider.notifier)
         .verifyMfaChallenge(
@@ -496,15 +507,12 @@ class _MfaChallengeDialogState extends ConsumerState<_MfaChallengeDialog> {
           _codeController.text.trim(),
           widget.rememberMe,
         );
-
-    // Success/Failure handled by listener in LoginScreen
   }
 
   @override
   Widget build(BuildContext context) {
     final loginState = ref.watch(loginControllerProvider);
 
-    // Constants from LoginScreen - Hardcoded for simplicity in dialog
     const backgroundColor = Color(0xFFF6F5F1);
     const foregroundColor = Color(0xFF1E1311);
     const mutedColor = Color(0xFF696160);
@@ -517,7 +525,6 @@ class _MfaChallengeDialogState extends ConsumerState<_MfaChallengeDialog> {
       child: Padding(
         padding: const EdgeInsets.all(24.0),
         child: Form(
-          // Wrap in Form if using validation, otherwise Column is fine
           key: _formKey,
           child: Column(
             mainAxisSize: MainAxisSize.min,
@@ -539,7 +546,6 @@ class _MfaChallengeDialogState extends ConsumerState<_MfaChallengeDialog> {
               ),
               const SizedBox(height: 24),
               TextFormField(
-                // Using TextFormField for basic input
                 controller: _codeController,
                 keyboardType: TextInputType.number,
                 maxLength: 6,
@@ -569,9 +575,6 @@ class _MfaChallengeDialogState extends ConsumerState<_MfaChallengeDialog> {
                     borderSide: const BorderSide(color: foregroundColor),
                   ),
                 ),
-                onChanged: (value) {
-                  // Optional: auto-submit on 6 digits
-                },
               ),
               const SizedBox(height: 24),
               SizedBox(
@@ -586,7 +589,7 @@ class _MfaChallengeDialogState extends ConsumerState<_MfaChallengeDialog> {
                       borderRadius: BorderRadius.circular(8),
                     ),
                   ),
-                  child: loginState.isLoading
+                  child: loginState.isLoadingMethod(LoginMethod.mfa)
                       ? const SizedBox(
                           height: 20,
                           width: 20,
@@ -608,8 +611,7 @@ class _MfaChallengeDialogState extends ConsumerState<_MfaChallengeDialog> {
               ),
               const SizedBox(height: 16),
               TextButton(
-                onPressed: () =>
-                    Navigator.of(context).pop(), // Just close dialog
+                onPressed: () => Navigator.of(context).pop(),
                 child: Text(
                   'Cancel',
                   style: GoogleFonts.inter(

@@ -71,4 +71,28 @@ class AuthService {
     final response = await _dio.get('/api/v1/profile');
     return User.fromJson(response.data['data']);
   }
+
+  /// Returns OAuth URL for Google sign-in.
+  Future<String> getGoogleOAuthUrl() async {
+    final response = await _dio.get('/api/v1/auth/google');
+    return response.data['data']['url'] as String;
+  }
+
+  /// Returns OAuth URL for GitHub sign-in.
+  Future<String> getGitHubOAuthUrl() async {
+    final response = await _dio.get('/api/v1/auth/github');
+    return response.data['data']['url'] as String;
+  }
+
+  /// Exchanges OAuth code for tokens. Provider is 'google' or 'github'.
+  /// Returns the raw data object: either { accessToken, refreshToken, expiresIn, user }
+  /// or { requiresTwoFactor: true, sessionToken } when MFA is enabled.
+  Future<Map<String, dynamic>> postOAuthCallback(String provider, {required String code, String? state}) async {
+    final path = provider == 'google' ? '/api/v1/auth/google/callback' : '/api/v1/auth/github/callback';
+    final response = await _dio.post(
+      path,
+      data: {'code': code, ...?state != null ? {'state': state} : null},
+    );
+    return response.data['data'] as Map<String, dynamic>;
+  }
 }
