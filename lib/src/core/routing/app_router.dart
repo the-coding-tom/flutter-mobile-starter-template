@@ -9,6 +9,7 @@ import '../../features/forgot_password/presentation/forgot_password_sent_screen.
 import '../../features/reset_password/presentation/reset_password_screen.dart';
 import '../../features/home/presentation/home_screen.dart';
 import '../../features/change_password/presentation/change_password_screen.dart';
+import '../../features/login/presentation/mfa_verification_screen.dart';
 
 part 'app_router.g.dart';
 
@@ -20,6 +21,7 @@ const publicRoutes = {
   '/reset-password',
   '/register/success',
   '/forgot-password/sent',
+  '/mfa-verification',
 };
 
 @riverpod
@@ -51,6 +53,17 @@ GoRouter goRouter(Ref ref) {
         path: '/login',
         name: 'login',
         builder: (context, state) => const LoginScreen(),
+      ),
+      GoRoute(
+        path: '/mfa-verification',
+        name: 'mfa-verification',
+        builder: (context, state) {
+          final extra = state.extra as Map<String, dynamic>? ?? {};
+          return MfaVerificationScreen(
+            sessionToken: extra['sessionToken'] as String? ?? '',
+            rememberMe: extra['rememberMe'] as bool? ?? false,
+          );
+        },
       ),
       GoRoute(
         path: '/register',
