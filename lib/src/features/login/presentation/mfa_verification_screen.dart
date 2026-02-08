@@ -92,248 +92,266 @@ class _MfaVerificationScreenState extends ConsumerState<MfaVerificationScreen> {
 
     return Scaffold(
       backgroundColor: _backgroundColor,
-      appBar: AppBar(
-        backgroundColor: _backgroundColor,
-        elevation: 0,
-        leading: IconButton(
-          icon: const Icon(Icons.arrow_back, color: _foregroundColor),
-          onPressed: () => context.go('/login'),
-        ),
-      ),
-      body: Center(
-        child: SingleChildScrollView(
-          padding: const EdgeInsets.all(24.0),
-          child: Container(
-            constraints: const BoxConstraints(maxWidth: 400),
-            // Remove container styling to match LoginScreen's clean look
-            // or keep it subtle if desired. LoginScreen uses SafeArea + Center directly.
-            // We'll keep it simple.
-            child: Column(
-              mainAxisSize: MainAxisSize.min,
-              crossAxisAlignment: CrossAxisAlignment.stretch,
-              children: [
-                // Header Icon
-                Container(
-                  alignment: Alignment.center,
-                  child: Container(
-                    height: 64,
-                    width: 64,
-                    decoration: BoxDecoration(
-                      color: _foregroundColor,
-                      shape: BoxShape.circle,
-                    ),
-                    child: Icon(
-                      _isBackupCodeMode ? Icons.key : Icons.lock_outline,
-                      size: 32,
-                      color: _backgroundColor,
-                    ),
-                  ),
-                ),
-                const SizedBox(height: 32),
+      body: SafeArea(
+        child: Stack(
+          children: [
+            // Back Button
+            Positioned(
+              top: 16,
+              left: 16,
+              child: IconButton(
+                onPressed: () => context.go('/login'),
+                icon: const Icon(Icons.arrow_back),
+                color: _foregroundColor,
+                tooltip: 'Back to Login',
+              ),
+            ),
 
-                // Title
-                Text(
-                  _isBackupCodeMode
-                      ? 'Backup Code'
-                      : 'Two-Factor Authentication',
-                  textAlign: TextAlign.center,
-                  style: GoogleFonts.playfairDisplay(
-                    fontSize: 32,
-                    fontWeight: FontWeight.w600,
-                    color: _foregroundColor,
-                    height: 1.1,
-                  ),
-                ),
-                const SizedBox(height: 16),
+            // Main Content
+            Center(
+              child: SingleChildScrollView(
+                padding: const EdgeInsets.all(24.0),
+                child: Container(
+                  constraints: const BoxConstraints(maxWidth: 400),
+                  child: Column(
+                    mainAxisSize: MainAxisSize.min,
+                    crossAxisAlignment: CrossAxisAlignment.stretch,
+                    children: [
+                      // Header Icon
+                      Container(
+                        alignment: Alignment.center,
+                        child: Container(
+                          height: 64,
+                          width: 64,
+                          decoration: BoxDecoration(
+                            color: _foregroundColor,
+                            shape: BoxShape.circle,
+                          ),
+                          child: Icon(
+                            _isBackupCodeMode ? Icons.key : Icons.lock_outline,
+                            size: 32,
+                            color: _backgroundColor,
+                          ),
+                        ),
+                      ),
+                      const SizedBox(height: 32),
 
-                // Subtitle
-                Text(
-                  _isBackupCodeMode
-                      ? 'Enter one of your 10-character backup codes to log in.'
-                      : 'Enter the 6-digit code from your authenticator app.',
-                  textAlign: TextAlign.center,
-                  style: GoogleFonts.inter(
-                    fontSize: 16,
-                    color: _mutedColor,
-                    height: 1.5,
-                  ),
-                ),
-                const SizedBox(height: 48),
+                      // Title
+                      Text(
+                        _isBackupCodeMode
+                            ? 'Backup Code'
+                            : 'Two-Factor Authentication',
+                        textAlign: TextAlign.center,
+                        style: GoogleFonts.playfairDisplay(
+                          fontSize: 32,
+                          fontWeight: FontWeight.w600,
+                          color: _foregroundColor,
+                          height: 1.1,
+                        ),
+                      ),
+                      const SizedBox(height: 16),
 
-                // Input Area
-                if (_isBackupCodeMode)
-                  // Backup Code Input (Text Field)
-                  TextFormField(
-                    controller: _codeController,
-                    autofocus: true,
-                    style: GoogleFonts.inter(color: _foregroundColor),
-                    decoration: InputDecoration(
-                      hintText: 'Enter backup code',
-                      hintStyle: GoogleFonts.inter(color: _mutedColor),
-                      filled: true,
-                      fillColor: _inputFillColor,
-                      contentPadding: const EdgeInsets.symmetric(
-                        horizontal: 16,
-                        vertical: 14,
+                      Text(
+                        _isBackupCodeMode
+                            ? 'Enter one of your 8-character backup codes to log in.'
+                            : 'Enter the 6-digit code from your authenticator app.',
+                        textAlign: TextAlign.center,
+                        style: GoogleFonts.inter(
+                          fontSize: 16,
+                          color: _mutedColor,
+                          height: 1.5,
+                        ),
                       ),
-                      border: OutlineInputBorder(
-                        borderRadius: BorderRadius.circular(8),
-                        borderSide: const BorderSide(color: _borderColor),
-                      ),
-                      enabledBorder: OutlineInputBorder(
-                        borderRadius: BorderRadius.circular(8),
-                        borderSide: const BorderSide(color: _borderColor),
-                      ),
-                      focusedBorder: OutlineInputBorder(
-                        borderRadius: BorderRadius.circular(8),
-                        borderSide: const BorderSide(color: _foregroundColor),
-                      ),
-                    ),
-                    onFieldSubmitted: (_) => _handleVerify(),
-                  )
-                else
-                  // Code Input - Individual Digits Style
-                  Center(
-                    child: Stack(
-                      alignment: Alignment.center,
-                      children: [
-                        // Visible Boxes
-                        Row(
-                          mainAxisAlignment: MainAxisAlignment.center,
-                          children: List.generate(6, (index) {
-                            final code = _codeController.text;
-                            final isFilled = index < code.length;
-                            final char = isFilled ? code[index] : '';
-                            // Highlight current focused box
-                            final isFocused = index == code.length;
+                      const SizedBox(height: 48),
 
-                            return Expanded(
-                              child: Padding(
-                                padding: const EdgeInsets.symmetric(
-                                  horizontal: 4.0,
-                                ),
-                                child: AspectRatio(
-                                  aspectRatio: 0.8, // Taller than wide
-                                  child: Container(
-                                    alignment: Alignment.center,
-                                    decoration: BoxDecoration(
-                                      color: _inputFillColor,
-                                      borderRadius: BorderRadius.circular(8),
-                                      border: Border.all(
-                                        color: isFocused
-                                            ? _foregroundColor
-                                            : _borderColor,
-                                        width: isFocused ? 2 : 1,
+                      // Input Area
+                      if (_isBackupCodeMode)
+                        // Backup Code Input (Text Field)
+                        TextFormField(
+                          controller: _codeController,
+                          autofocus: true,
+                          style: GoogleFonts.inter(color: _foregroundColor),
+                          decoration: InputDecoration(
+                            hintText: 'Enter backup code',
+                            hintStyle: GoogleFonts.inter(color: _mutedColor),
+                            filled: true,
+                            fillColor: _inputFillColor,
+                            contentPadding: const EdgeInsets.symmetric(
+                              horizontal: 16,
+                              vertical: 14,
+                            ),
+                            border: OutlineInputBorder(
+                              borderRadius: BorderRadius.circular(8),
+                              borderSide: const BorderSide(color: _borderColor),
+                            ),
+                            enabledBorder: OutlineInputBorder(
+                              borderRadius: BorderRadius.circular(8),
+                              borderSide: const BorderSide(color: _borderColor),
+                            ),
+                            focusedBorder: OutlineInputBorder(
+                              borderRadius: BorderRadius.circular(8),
+                              borderSide: const BorderSide(
+                                color: _foregroundColor,
+                              ),
+                            ),
+                          ),
+                          onFieldSubmitted: (_) => _handleVerify(),
+                        )
+                      else
+                        // Code Input - Individual Digits Style
+                        Center(
+                          child: Stack(
+                            alignment: Alignment.center,
+                            children: [
+                              // Visible Boxes
+                              Row(
+                                mainAxisAlignment: MainAxisAlignment.center,
+                                children: List.generate(6, (index) {
+                                  final code = _codeController.text;
+                                  final isFilled = index < code.length;
+                                  final char = isFilled ? code[index] : '';
+                                  // Highlight current focused box
+                                  final isFocused = index == code.length;
+
+                                  return Expanded(
+                                    child: Padding(
+                                      padding: const EdgeInsets.symmetric(
+                                        horizontal: 4.0,
+                                      ),
+                                      child: AspectRatio(
+                                        aspectRatio: 0.8, // Taller than wide
+                                        child: Container(
+                                          alignment: Alignment.center,
+                                          decoration: BoxDecoration(
+                                            color: _inputFillColor,
+                                            borderRadius: BorderRadius.circular(
+                                              8,
+                                            ),
+                                            border: Border.all(
+                                              color: isFocused
+                                                  ? _foregroundColor
+                                                  : _borderColor,
+                                              width: isFocused ? 2 : 1,
+                                            ),
+                                          ),
+                                          child: Text(
+                                            char,
+                                            style: GoogleFonts.inter(
+                                              fontSize: 24,
+                                              fontWeight: FontWeight.w600,
+                                              color: _foregroundColor,
+                                            ),
+                                          ),
+                                        ),
                                       ),
                                     ),
-                                    child: Text(
-                                      char,
-                                      style: GoogleFonts.inter(
-                                        fontSize: 24,
-                                        fontWeight: FontWeight.w600,
-                                        color: _foregroundColor,
-                                      ),
-                                    ),
+                                  );
+                                }),
+                              ),
+                              // Hidden Input Field covering the area to capture focus
+                              Opacity(
+                                opacity: 0, // Fully transparent
+                                child: TextFormField(
+                                  controller: _codeController,
+                                  keyboardType: TextInputType.number,
+                                  maxLength: 6,
+                                  autofocus: true,
+                                  style: GoogleFonts.inter(
+                                    color: _foregroundColor,
                                   ),
+                                  decoration: const InputDecoration(
+                                    counterText: "",
+                                    border: OutlineInputBorder(),
+                                  ),
+                                  onChanged: (value) {
+                                    setState(() {
+                                      // Rebuild to update visible boxes
+                                    });
+                                    if (value.length == 6) {
+                                      _handleVerify();
+                                    }
+                                  },
+                                  onFieldSubmitted: (_) => _handleVerify(),
                                 ),
                               ),
-                            );
-                          }),
+                            ],
+                          ),
                         ),
-                        // Hidden Input Field covering the area to capture focus
-                        Opacity(
-                          opacity: 0, // Fully transparent
-                          child: TextFormField(
-                            controller: _codeController,
-                            keyboardType: TextInputType.number,
-                            maxLength: 6,
-                            autofocus: true,
-                            style: GoogleFonts.inter(color: _foregroundColor),
-                            decoration: const InputDecoration(
-                              counterText: "",
-                              border: OutlineInputBorder(),
+
+                      const SizedBox(height: 32),
+
+                      // Verify Button
+                      SizedBox(
+                        width: double.infinity,
+                        height: 48,
+                        child: ElevatedButton(
+                          onPressed: isLoading ? null : _handleVerify,
+                          style: ElevatedButton.styleFrom(
+                            backgroundColor: _foregroundColor,
+                            foregroundColor: _backgroundColor,
+                            shape: RoundedRectangleBorder(
+                              borderRadius: BorderRadius.circular(8),
                             ),
-                            onChanged: (value) {
-                              setState(() {
-                                // Rebuild to update visible boxes
-                              });
-                              if (value.length == 6) {
-                                _handleVerify();
-                              }
-                            },
-                            onFieldSubmitted: (_) => _handleVerify(),
+                            elevation: 0,
+                          ),
+                          child: isLoading
+                              ? SizedBox(
+                                  width: 20,
+                                  height: 20,
+                                  child: CircularProgressIndicator(
+                                    strokeWidth: 2,
+                                    color: _backgroundColor,
+                                  ),
+                                )
+                              : Text(
+                                  'Verify',
+                                  style: GoogleFonts.inter(
+                                    fontSize: 16,
+                                    fontWeight: FontWeight.w500,
+                                  ),
+                                ),
+                        ),
+                      ),
+
+                      if (hasError) ...[
+                        const SizedBox(height: 24),
+                        Text(
+                          errorMessage ?? 'Verification failed',
+                          textAlign: TextAlign.center,
+                          style: GoogleFonts.inter(
+                            color: Colors.red,
+                            fontSize: 14,
                           ),
                         ),
                       ],
-                    ),
-                  ),
 
-                const SizedBox(height: 32),
+                      const SizedBox(height: 24),
 
-                // Verify Button
-                SizedBox(
-                  width: double.infinity,
-                  height: 48,
-                  child: ElevatedButton(
-                    onPressed: isLoading ? null : _handleVerify,
-                    style: ElevatedButton.styleFrom(
-                      backgroundColor: _foregroundColor,
-                      foregroundColor: _backgroundColor,
-                      shape: RoundedRectangleBorder(
-                        borderRadius: BorderRadius.circular(8),
-                      ),
-                      elevation: 0,
-                    ),
-                    child: isLoading
-                        ? SizedBox(
-                            width: 20,
-                            height: 20,
-                            child: CircularProgressIndicator(
-                              strokeWidth: 2,
-                              color: _backgroundColor,
-                            ),
-                          )
-                        : Text(
-                            'Verify',
+                      // Toggle Mode Link
+                      Center(
+                        child: TextButton(
+                          onPressed: _toggleBackupCodeMode,
+                          style: TextButton.styleFrom(
+                            foregroundColor: _mutedColor,
+                          ),
+                          child: Text(
+                            _isBackupCodeMode
+                                ? 'Use Authenticator App'
+                                : 'Lost your device? Use backup code',
                             style: GoogleFonts.inter(
-                              fontSize: 16,
+                              fontSize: 14,
                               fontWeight: FontWeight.w500,
+                              color: _mutedColor,
                             ),
                           ),
-                  ),
-                ),
-
-                if (hasError) ...[
-                  const SizedBox(height: 24),
-                  Text(
-                    errorMessage ?? 'Verification failed',
-                    textAlign: TextAlign.center,
-                    style: GoogleFonts.inter(color: Colors.red, fontSize: 14),
-                  ),
-                ],
-
-                const SizedBox(height: 24),
-
-                // Toggle Mode Link
-                Center(
-                  child: TextButton(
-                    onPressed: _toggleBackupCodeMode,
-                    style: TextButton.styleFrom(foregroundColor: _mutedColor),
-                    child: Text(
-                      _isBackupCodeMode
-                          ? 'Use Authenticator App'
-                          : 'Lost your device? Use backup code',
-                      style: GoogleFonts.inter(
-                        fontSize: 14,
-                        fontWeight: FontWeight.w500,
-                        color: _mutedColor,
+                        ),
                       ),
-                    ),
+                    ],
                   ),
                 ),
-              ],
+              ),
             ),
-          ),
+          ],
         ),
       ),
     );
