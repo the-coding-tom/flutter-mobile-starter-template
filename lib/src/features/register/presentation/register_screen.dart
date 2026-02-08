@@ -5,6 +5,8 @@ import 'package:go_router/go_router.dart';
 import 'package:google_fonts/google_fonts.dart';
 import 'package:font_awesome_flutter/font_awesome_flutter.dart';
 import 'register_controller.dart';
+import '../../login/presentation/login_controller.dart';
+import '../../login/domain/models/login_result.dart';
 
 class RegisterScreen extends ConsumerStatefulWidget {
   const RegisterScreen({super.key});
@@ -80,6 +82,33 @@ class _RegisterScreenState extends ConsumerState<RegisterScreen> {
 
   @override
   Widget build(BuildContext context) {
+    // Watch LoginController for social login state
+    final loginState = ref.watch(loginControllerProvider);
+
+    // Listen to LoginController for success/error/MFA
+    ref.listen(loginControllerProvider, (previous, next) {
+      if (next.hasError) {
+        // Only show error if we are not loading (sometimes error persists)
+        // And potentially check if error comes from social login?
+        // For now, simple error showing is fine.
+        final message = next.error.toString();
+        ScaffoldMessenger.of(context).showSnackBar(
+          SnackBar(content: Text(message), backgroundColor: Colors.red),
+        );
+      } else if (next.value is LoginSuccess) {
+        context.go('/');
+      } else if (next.value is LoginMfaRequired) {
+        final mfaData = next.value as LoginMfaRequired;
+        context.pushNamed(
+          'mfa-verification',
+          extra: {
+            'sessionToken': mfaData.sessionToken,
+            'rememberMe': mfaData.rememberMe,
+          },
+        );
+      }
+    });
+
     return Scaffold(
       backgroundColor: _backgroundColor,
       body: SafeArea(
@@ -358,7 +387,14 @@ class _RegisterScreenState extends ConsumerState<RegisterScreen> {
                         child: _SocialButton(
                           icon: FontAwesomeIcons.google,
                           label: 'Google',
-                          onPressed: () {},
+                          isLoading: loginState.isLoadingMethod(
+                            LoginMethod.google,
+                          ),
+                          onPressed: loginState.isLoading
+                              ? null
+                              : () => ref
+                                    .read(loginControllerProvider.notifier)
+                                    .loginWithOAuth(LoginMethod.google),
                         ),
                       ),
                       const SizedBox(width: 16),
@@ -366,7 +402,14 @@ class _RegisterScreenState extends ConsumerState<RegisterScreen> {
                         child: _SocialButton(
                           icon: FontAwesomeIcons.github,
                           label: 'GitHub',
-                          onPressed: () {},
+                          isLoading: loginState.isLoadingMethod(
+                            LoginMethod.github,
+                          ),
+                          onPressed: loginState.isLoading
+                              ? null
+                              : () => ref
+                                    .read(loginControllerProvider.notifier)
+                                    .loginWithOAuth(LoginMethod.github),
                         ),
                       ),
                     ],
@@ -482,12 +525,14 @@ class _RegisterScreenState extends ConsumerState<RegisterScreen> {
 class _SocialButton extends StatelessWidget {
   final IconData icon;
   final String label;
-  final VoidCallback onPressed;
+  final VoidCallback? onPressed; // Nullable
+  final bool isLoading;
 
   const _SocialButton({
     required this.icon,
     required this.label,
     required this.onPressed,
+    this.isLoading = false,
   });
 
   @override
@@ -495,27 +540,36 @@ class _SocialButton extends StatelessWidget {
     return SizedBox(
       height: 48,
       child: OutlinedButton(
-        onPressed: onPressed,
+        onPressed: isLoading ? null : onPressed,
         style: OutlinedButton.styleFrom(
           side: const BorderSide(color: Color(0xFFDAD7D0)),
           shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(8)),
           padding: EdgeInsets.zero,
         ),
-        child: Row(
-          mainAxisAlignment: MainAxisAlignment.center,
-          children: [
-            Icon(icon, size: 20, color: const Color(0xFF1E1311)),
-            const SizedBox(width: 12),
-            Text(
-              label,
-              style: GoogleFonts.inter(
-                fontSize: 16,
-                fontWeight: FontWeight.w500,
-                color: const Color(0xFF1E1311),
+        child: isLoading
+            ? const SizedBox(
+                height: 20,
+                width: 20,
+                child: CircularProgressIndicator(
+                  strokeWidth: 2,
+                  valueColor: AlwaysStoppedAnimation<Color>(Color(0xFF1E1311)),
+                ),
+              )
+            : Row(
+                mainAxisAlignment: MainAxisAlignment.center,
+                children: [
+                  Icon(icon, size: 20, color: const Color(0xFF1E1311)),
+                  const SizedBox(width: 12),
+                  Text(
+                    label,
+                    style: GoogleFonts.inter(
+                      fontSize: 16,
+                      fontWeight: FontWeight.w500,
+                      color: const Color(0xFF1E1311),
+                    ),
+                  ),
+                ],
               ),
-            ),
-          ],
-        ),
       ),
     );
   }
