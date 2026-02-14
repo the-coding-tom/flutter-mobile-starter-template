@@ -1,0 +1,85 @@
+---
+description: Presentation layer — screens, controllers, validation, side effects
+globs: lib/**/presentation/**/*.dart
+alwaysApply: false
+---
+
+# Presentation Layer
+
+## Screens — Do / Don't
+
+```dart
+// ✅ DO: ConsumerStatefulWidget when you have controllers/form key; dispose in dispose()
+class LoginScreen extends ConsumerStatefulWidget {
+  const LoginScreen({super.key});
+  @override
+  ConsumerState<LoginScreen> createState() => _LoginScreenState();
+}
+class _LoginScreenState extends ConsumerState<LoginScreen> {
+  final _formKey = GlobalKey<FormState>();
+  final _emailController = TextEditingController();
+  @override
+  void dispose() {
+    _emailController.dispose();
+    super.dispose();
+  }
+}
+
+// ❌ DON'T: Use ConsumerWidget when you need TextEditingController or form key (no local state)
+```
+
+## Validation — Do / Don't
+
+```dart
+// ✅ DO: Validate in screen with core validators; call controller only when form is valid
+TextFormField(
+  controller: _emailController,
+  validator: LoginValidators.email(),
+),
+// in handler:
+if (!_formKey.currentState!.validate()) return;
+await ref.read(loginControllerProvider.notifier).login(_emailController.text.trim(), _passwordController.text);
+
+// ❌ DON'T: Validate in controller or duplicate validator logic
+Future<void> login(String email, String password) async {
+  if (email.isEmpty || !EmailValidator.validate(email)) { ... }  // no: validation in screen
+}
+```
+
+## Controllers — Do / Don't
+
+```dart
+// ✅ DO: Loading state → repository → switch Result to AsyncValue; state class with copyWith
+state = state.copyWith(loginStatus: const AsyncValue.loading());
+final result = await ref.read(loginRepositoryProvider).login(email, password);
+switch (result) {
+  case Ok(value: final loginResult):
+    state = state.copyWith(loginStatus: AsyncValue.data(loginResult));
+  case Failure(error: final error):
+    state = state.copyWith(loginStatus: AsyncValue.error(error, StackTrace.current));
+}
+
+// ❌ DON'T: Navigate or show snackbars from controller; validate input
+context.go('/');  // no: do this in ref.listen in screen
+ScaffoldMessenger.of(context).showSnackBar(...);  // no: do this in ref.listen
+```
+
+## Side effects — Do / Don't
+
+```dart
+// ✅ DO: ref.listen in build() for snackbars and navigation
+ref.listen(loginControllerProvider, (previous, next) {
+  if (next.hasError) ScaffoldMessenger.of(context).showSnackBar(SnackBar(content: Text(next.error.toString())));
+  else if (next.value is LoginSuccess) context.go('/');
+});
+
+// ❌ DON'T: Use ref.listen result to build widget tree; or do navigation inside controller
+Widget build(BuildContext context) {
+  final loginState = ref.watch(loginControllerProvider);
+  if (loginState.value is LoginSuccess) return Redirect(...);  // use GoRouter redirect instead
+}
+```
+
+## Routes
+
+- Use paths and names from `core/routing/app_router.dart`. Query params via URI; objects via `context.pushNamed('name', extra: {...})`.

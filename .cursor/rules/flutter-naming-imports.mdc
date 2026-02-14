@@ -1,0 +1,56 @@
+---
+description: Naming conventions and import order for Dart/Flutter
+globs: lib/**/*.dart
+alwaysApply: false
+---
+
+# Naming and Imports
+
+## Files and classes — Do / Don't
+
+```dart
+// ✅ DO: snake_case files; PascalCase classes; _ for private
+// File: login_controller.dart
+class LoginController extends _$LoginController { }
+class LoginState { }
+// File: login_screen.dart
+class _LoginScreenState extends ConsumerState<LoginScreen> { }
+
+// ❌ DON'T: PascalCase or camelCase file names; public state class for StatefulWidget state
+// loginController.dart  → use login_controller.dart
+class LoginScreenState  → use _LoginScreenState (private)
+```
+
+## Allowed names
+
+| Kind | Convention | Examples |
+|------|------------|----------|
+| File | snake_case | `login_controller.dart`, `login_request.dart` |
+| Class | PascalCase | `LoginScreen`, `LoginController`, `LoginRequest` |
+| Private class | _PascalCase | `_LoginScreenState`, `_LoginRequest` |
+| Variable / method | camelCase | `loginState`, `currentLoadingMethod` |
+| Private member | _camelCase | `_formKey`, `_emailController`, `_mapDioException` |
+| Route path | kebab-case | `/forgot-password`, `/mfa-verification` |
+| Route name | kebab-case | `forgot-password-sent` |
+
+## Import order — Do / Don't
+
+```dart
+// ✅ DO: package → core → feature-internal → part
+import 'package:flutter/material.dart';
+import 'package:flutter_riverpod/flutter_riverpod.dart';
+import '../../../core/validators/login_validators.dart';
+import '../domain/models/login_result.dart';
+import 'login_controller.dart';
+
+part 'login_screen.g.dart';
+
+// ❌ DON'T: Mix package and relative randomly; put part before imports
+import 'login_controller.dart';
+import 'package:flutter/material.dart';
+part 'login_screen.g.dart';
+import '../../../core/validators/login_validators.dart';
+```
+
+- Use relative imports for project code; `package:` only for dependencies.
+- After changing Freezed/Riverpod/json_serializable: `dart run build_runner build --delete-conflicting-outputs`.

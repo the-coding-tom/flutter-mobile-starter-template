@@ -1,0 +1,63 @@
+---
+description: Riverpod provider and controller patterns, code generation
+globs: lib/**/*.dart
+alwaysApply: false
+---
+
+# Riverpod
+
+## Code generation
+
+- Use `@riverpod` and `part '*.g.dart';`. Run `dart run build_runner build --delete-conflicting-outputs` after changes.
+
+## Provider shape — Do / Don't
+
+```dart
+// ✅ DO: Factory for service/repository; class extending _$XxxController for controllers
+@riverpod
+LoginService loginService(Ref ref) => LoginService(ref.watch(dioProvider));
+
+@riverpod
+LoginRepository loginRepository(Ref ref) => LoginRepository(
+  ref.watch(loginServiceProvider),
+  ref.watch(authRepositoryProvider),
+);
+
+@riverpod
+class LoginController extends _$LoginController {
+  @override
+  LoginState build() => const LoginState();
+  Future<void> login(...) async {
+    final repo = ref.read(loginRepositoryProvider);  // read in methods, not in build
+    ...
+  }
+}
+
+// ❌ DON'T: Use class-based provider for services/repos; watch repository in controller build()
+@riverpod
+class LoginService extends _$LoginService { ... }  // use function for plain services
+@override
+LoginState build() {
+  ref.watch(loginRepositoryProvider);  // don't watch in build unless state must depend on it
+  return const LoginState();
+}
+```
+
+## Usage in UI — Do / Don't
+
+```dart
+// ✅ DO: watch for rebuilds; read for one-off actions; listen for side effects only
+final loginState = ref.watch(loginControllerProvider);  // rebuilds when state changes
+await ref.read(loginControllerProvider.notifier).login(...);  // button handler
+ref.listen(loginControllerProvider, (prev, next) { ... });  // snackbar / navigation
+
+// ❌ DON'T: read when you need to rebuild; listen to derive UI; watch in callbacks
+final state = ref.read(loginControllerProvider);  // no: use watch if widget must rebuild
+ref.listen(loginControllerProvider, (p, n) {
+  setState(() => _message = n.value?.toString());  // no: use watch for UI data
+});
+```
+
+## Naming
+
+- Provider name: camelCase (e.g. `loginRepositoryProvider`, `loginControllerProvider`). Generated from function or class name.

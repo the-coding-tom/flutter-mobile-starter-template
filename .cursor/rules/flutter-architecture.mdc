@@ -1,0 +1,58 @@
+---
+description: Flutter project structure, layers, and where logic belongs
+alwaysApply: true
+---
+
+# Flutter Architecture
+
+## Structure
+
+- **Features**: `lib/src/features/<feature>/` with `data/`, `domain/`, `presentation/`.
+- **Core**: `lib/src/core/` for app-wide code (auth, config, error, network, routing, types, validators).
+
+## Where Logic Goes
+
+| Responsibility | Layer | Location |
+|----------------|--------|----------|
+| Raw API calls | Data | `data/services/<feature>_service.dart` |
+| Caching, session, Result handling | Data | `data/repositories/<feature>_repository.dart` |
+| API request/response shapes | Data | `data/dto/` |
+| Business entities / result unions | Domain | `domain/models/` |
+| UI state + calling repository | Presentation | `presentation/<feature>_controller.dart` |
+| Form validation, layout, ref.listen | Presentation | `presentation/<feature>_screen.dart` |
+| Reusable validators | Core | `core/validators/` |
+| Typed exceptions | Core | `core/error/app_exceptions.dart` |
+| Result type | Core | `core/types/result.dart` |
+
+## What Is Allowed Where
+
+| Layer | Allowed | Not allowed |
+|-------|---------|-------------|
+| **Service** | Dio/HTTP calls, DTO in/out, fromJson/toJson | Result, validation, session, business rules |
+| **Repository** | Result, _mapDioException, AuthRepository for session | Throwing for expected failures, UI types, Form |
+| **Controller** | AsyncValue, ref.read(repo), switch on Result | Validation, navigation, snackbars, direct Dio |
+| **Screen** | Form, validators, ref.watch/ref.listen, navigation/snackbars | Repository calls, Result handling, business logic |
+
+## Do / Don't — Cross-layer
+
+```dart
+// ✅ DO: Screen validates, then calls controller
+if (!_formKey.currentState!.validate()) return;
+await ref.read(loginControllerProvider.notifier).login(_emailController.text.trim(), _passwordController.text);
+
+// ❌ DON'T: Controller validates or touches form
+Future<void> login(String email, String password) async {
+  if (email.isEmpty) { state = AsyncValue.error(...); return; }  // validation belongs in screen
+}
+
+// ✅ DO: Repository returns Result; controller switches to AsyncValue
+final result = await ref.read(loginRepositoryProvider).login(email, password);
+state = switch (result) { Ok(value: final v) => AsyncValue.data(v); Failure(error: final e) => AsyncValue.error(e, st); };
+
+// ❌ DON'T: Controller catches exceptions from repository
+final user = await ref.read(loginRepositoryProvider).login(...);  // repo returns Result, not User
+```
+
+## Adding a Feature
+
+Create in order: `domain/` (models, exceptions) → `data/dto/` → `data/services/` → `data/repositories/` → `presentation/` (controller, screen). Register routes in `core/routing/app_router.dart`. Run `dart run build_runner build --delete-conflicting-outputs`.

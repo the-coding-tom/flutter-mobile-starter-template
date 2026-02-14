@@ -1,0 +1,76 @@
+---
+description: Data layer conventions — services, repositories, DTOs, Result
+globs: lib/**/data/**/*.dart
+alwaysApply: false
+---
+
+# Data Layer
+
+## Services — Do / Don't
+
+```dart
+// ✅ DO: Raw API only, DTO in/out, let exceptions propagate
+@riverpod
+LoginService loginService(Ref ref) => LoginService(ref.watch(dioProvider));
+
+class LoginService {
+  final Dio _dio;
+  LoginService(this._dio);
+
+  Future<LoginResponse> login(LoginRequest request) async {
+    final response = await _dio.post('/api/v1/auth/login', data: request.toJson());
+    return LoginResponse.fromJson(response.data);
+  }
+}
+
+// ❌ DON'T: Return Result, validate, or handle session in service
+Future<Result<LoginResponse>> login(LoginRequest request) async { ... }  // no Result in service
+if (request.email.isEmpty) throw Exception('...');  // no validation in service
+await _storage.saveToken(...);  // no session in service
+```
+
+## Repositories — Do / Don't
+
+```dart
+// ✅ DO: Return Result<T>, map DioException privately, delegate session to AuthRepository
+Future<Result<LoginResult>> login(String email, String password, {bool rememberMe = false}) async {
+  try {
+    final response = await _loginService.login(LoginRequest(email: email, password: password, rememberMe: rememberMe));
+    if (response.data.requiresTwoFactor == true) return Result.ok(LoginResult.mfaRequired(...));
+    await _authRepository.setSession(user: response.data.user!, accessToken: ..., refreshToken: ...);
+    return Result.ok(LoginResult.success(response.data.user!));
+  } on DioException catch (e) {
+    return Result.error(_mapDioException(e));
+  } catch (e) {
+    return Result.error(UnknownException(e.toString()));
+  }
+}
+Exception _mapDioException(DioException e) { ... }  // private, use ApiException, NetworkException, etc.
+
+// ❌ DON'T: Throw for expected failures or return raw DTO without Result
+throw ApiException('Invalid credentials');  // return Result.error(...) instead
+return response.data.user;  // return Result.ok(...)
+```
+
+## DTOs — Do / Don't
+
+```dart
+// ✅ DO: Freezed + json_serializable, in data/dto/, XxxRequest / XxxResponse
+@freezed
+sealed class LoginRequest with _$LoginRequest {
+  const factory LoginRequest({
+    required String email,
+    required String password,
+    @Default(false) bool rememberMe,
+  }) = _LoginRequest;
+  factory LoginRequest.fromJson(Map<String, dynamic> json) => _$LoginRequestFromJson(json);
+}
+// part 'login_request.freezed.dart'; part 'login_request.g.dart';
+
+// ❌ DON'T: Put business logic in DTOs; use mutable classes; skip fromJson/toJson for API types
+class LoginRequest { String email; String password; }  // use Freezed immutable
+```
+
+## Result handling
+
+- Callers use exhaustive switch: `case Ok(value: final x):` and `case Failure(error: final e):`. No default that swallows errors.

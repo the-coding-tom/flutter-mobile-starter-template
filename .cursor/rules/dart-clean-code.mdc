@@ -1,0 +1,146 @@
+---
+description: Dart clean code practices — immutability, null safety, APIs, tests
+globs: lib/**/*.dart
+alwaysApply: false
+---
+
+# Dart Clean Code
+
+## Immutability and const
+
+- Prefer `final` for variables that never change. Use `const` constructors and `const` literals where possible.
+- **Do**: `const EdgeInsets.symmetric(horizontal: 32.0)`, `const AsyncValue.loading()`, `const Result.error(InvalidCredentialsException())`.
+- **Don't**: Mutable collections as default values; use `const []` or create in initializer list.
+
+```dart
+// ✅ GOOD
+static const _backgroundColor = Color(0xFFF6F5F1);
+state = state.copyWith(loginStatus: const AsyncValue.loading());
+
+// ❌ BAD
+var padding = EdgeInsets.symmetric(horizontal: 32);  // use final/const
+state = state.copyWith(loginStatus: AsyncValue.loading());  // omit const when available
+```
+
+## Null safety
+
+- Use `?` and `!` deliberately. Prefer `required` and non-nullable types in public APIs. Use `!.` only when you have just validated (e.g. after `currentState!.validate()`).
+- **Do**: `String name`, `required String email`, `String? optionalMessage`.
+- **Don't**: Overuse `!`; avoid `late` without initialization.
+
+```dart
+// ✅ GOOD
+if (!_formKey.currentState!.validate()) return;
+final token = state.uri.queryParameters['token'];  // nullable, handle null
+
+// ❌ BAD
+late String email;  // avoid if you can initialize
+final x = response.data.user!;  // only when you've checked or validated
+```
+
+## APIs and method design
+
+- Small, single-purpose methods. Name with verbs: `login`, `requestPasswordReset`, `_mapDioException`.
+- **Do**: Return `Result<T>` from repositories; return DTOs from services; keep controller methods void or Future<void> for actions.
+- **Don't**: Return raw exceptions; mix layers (e.g. service returning Result or doing validation).
+
+```dart
+// ✅ GOOD
+Future<Result<User>> login(String email, String password) async { ... }
+Future<LoginResponse> login(LoginRequest request) async { ... }
+
+// ❌ BAD
+Future<User> login(...) async { throw if error; }  // use Result
+Future<Result<LoginResponse>> login(...) async { ... }  // service should not return Result
+```
+
+## Exhaustive handling
+
+- Use exhaustive `switch` on sealed types (Result, freezed unions). No default that hides new cases.
+- **Do**: `switch (result) { case Ok(value: final v): ...; case Failure(error: final e): ...; }`.
+- **Don't**: `if (result.isOk) ... else ...` when switch is clearer; forget to handle Failure.
+
+```dart
+// ✅ GOOD
+state = switch (result) {
+  Ok(value: final user) => AsyncValue.data(user),
+  Failure(error: final error) => AsyncValue.error(error, StackTrace.current),
+};
+
+// ❌ BAD
+if (result.isOk) state = AsyncValue.data(result.value!);  // loses type safety
+```
+
+## Readability
+
+- **Names**: Use names that reveal intent. Variables and parameters should read like the concept they represent (e.g. `isLoggedIn`, `currentLoadingMethod`, `sessionToken`). Avoid abbreviations except very common ones (e.g. `id`, `url`).
+- **Short methods**: Prefer small methods with a single level of abstraction. Extract complex conditionals or multi-step logic into named methods (e.g. `_mapDioException`, `_handleLoginSuccess`).
+- **Early returns**: Use guard clauses and early returns to avoid deep nesting. Validate and return; then do the happy path at top level.
+- **No magic values**: Use named constants or static finals for numbers and strings that carry meaning (e.g. `minPasswordLength`, `_backgroundColor`, route paths). Only use literals for trivial values (0, 1, empty string where obvious).
+- **Consistent structure**: Keep similar code shaped the same way (e.g. same order of cases in switch, same order of steps in controller methods: set loading → call repo → switch result).
+- **Formatting**: Run `dart format .` and keep formatting consistent. Break long lines at natural points (e.g. after `,`, `(`, `=>`); avoid one huge expression.
+
+```dart
+// ✅ GOOD: intent-revealing names, early return, named constant
+static const _minPasswordLength = 8;
+Future<void> _submit() async {
+  if (!_formKey.currentState!.validate()) return;
+  await ref.read(loginControllerProvider.notifier).login(
+    _emailController.text.trim(),
+    _passwordController.text,
+  );
+}
+
+// ❌ BAD: magic number, nested logic, vague name
+Future<void> _doIt() async {
+  if (_formKey.currentState!.validate()) {
+    await ref.read(loginControllerProvider.notifier).login(
+      _emailController.text.trim(),
+      _passwordController.text,
+    );
+  }
+}
+validator: (v) => v != null && v.length >= 8 ? null : '...';  // use named constant
+```
+
+```dart
+// ✅ GOOD: extract complex logic; single level of abstraction in caller
+Exception _mapDioException(DioException e) {
+  switch (e.type) {
+    case DioExceptionType.badResponse:
+      return _mapBadResponse(e);
+    ...
+  }
+}
+
+// ❌ BAD: long inline switch with repeated parsing in the middle of repository
+```
+
+## Documentation and comments
+
+- Document public APIs (repositories, validators, key controller methods). Use `///` for dartdoc.
+- **Do**: Brief summary + "Input validation is handled by the Form in the screen."
+- **Don't**: Comment obvious code; leave public members undocumented.
+
+```dart
+// ✅ GOOD
+/// Attempts to login with the given credentials.
+/// Input validation is handled by the Form in the screen.
+Future<void> login(String email, String password, {bool rememberMe = false}) async {
+
+// ❌ BAD
+// set loading
+state = state.copyWith(loginStatus: const AsyncValue.loading());
+```
+
+## Private by default
+
+- Keep implementation details private: `_formKey`, `_mapDioException`, `_LoginScreenState`.
+- **Do**: Expose only what callers need; use private classes for state classes of StatefulWidget.
+- **Don't**: Make fields or methods public "just in case."
+
+## Dispose and resources
+
+- Dispose controllers and subscriptions in State.dispose. Use `ref.listen` for side effects (no manual stream subscription in widget for provider).
+- **Do**: `@override void dispose() { _emailController.dispose(); super.dispose(); }`
+- **Don't**: Forget to dispose TextEditingController, AnimationController, or streams created in the widget.
